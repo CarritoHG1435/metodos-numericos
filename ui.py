@@ -29,13 +29,9 @@ paginas = {
 
     # TODO Punto flotante
     "Raíces de Ecuaciones": [
-        # TODO Metodo de biseccion
         st.Page('raices/biseccion.py', title="Bisección", icon="📉"),
-        # TODO Metodo de la secante
         st.Page('raices/secante.py', title="Secante", icon="📉"),
-        # TODO Metodo de falsa posicion
         st.Page('raices/falsa_posicion.py', title='Falsa Posicion', icon='📉'),
-        # TODO Metodo de newton-rapshon
         st.Page('raices/newton_rapshon.py', title='Newton - Rapshon', icon="📉"),
         # TODO: Metodo de punto fijo
         st.Page('raices/punto-fijo.py', title='Punto Fijo', icon="📉"),

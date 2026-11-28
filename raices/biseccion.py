@@ -5,7 +5,7 @@ from raices.metodos.metodo_biseccion import biseccion
 from util.submit_funcs import a_lambda, iniciar_plot, configurar_animacion
 
 st.title("📉 Método de Bisección")
-st.markdown("Encuentra la raíz de una función continua en un intervalo $[a, b]$ donde $f(a) \cdot f(b) < 0$.")
+st.markdown(r"Encuentra la raíz de una función continua en un intervalo $[a, b]$ donde $f(a) \cdot f(b) < 0$.")
 
 with st.expander("📖 Ver fórmula y teoría"):
     with open('./raices/docs/raices_biseccion.md', 'r', encoding='utf-8') as file:
@@ -31,46 +31,55 @@ with st.form("form_biseccion"):
         max_iter = st.number_input("Máx. iteraciones", value=iter_default, min_value=1, step=10)
 
     calcular = st.form_submit_button("🚀 Calcular Raíz", use_container_width=True)
+    valido = False
+    error_msg = None
     if calcular:
-        f, expr = a_lambda(funcion_str)
-        df, resul = biseccion(a, b, f, tolerancia, max_iter=max_iter)
-        st.markdown(f'Funcion: ${sp.latex(expr)}$')
-        st.text(f'Resultado: {resul}')
+        try:
+            f, expr = a_lambda(funcion_str)
+            df, resul = biseccion(a, b, f, tolerancia, max_iter=int(max_iter))
+            valido = True
+            st.markdown(f'Funcion: ${sp.latex(expr)}$')
+            st.text(f'Resultado: {resul}')
 
-        fig, x = iniciar_plot(f, expr)
+            fig, x = iniciar_plot(f, expr)
 
-        trazas_por_iteracion = []
-        for _, row in df.iterrows():
-            trazas_por_iteracion.append([
-                go.Scatter(
-                    x=[row['a'], row['a']],
-                    y=[-20, 20],
-                    mode='lines',
-                    name='a',
-                    line=dict(color='#00C0F2', simplify=False)
-                ),
-                go.Scatter(
-                    x=[row['b'], row['b']],
-                    y=[-20, 20],
-                    mode='lines',
-                    name='b',
-                    line=dict(color='#8038FF', simplify=False)
-                ),
-                go.Scatter(
-                    x=[row['c']],
-                    y=[0],
-                    mode='markers',
-                    name='Raiz (c)',
-                    maker=dict(color='#FF4B4B', size=9)
-                )
-            ])
+            trazas_por_iteracion = []
+            for _, row in df.iterrows():
+                trazas_por_iteracion.append([
+                    go.Scatter(
+                        x=[row['a'], row['a']],
+                        y=[-20, 20],
+                        mode='lines',
+                        name='a',
+                        line=dict(color='#00C0F2', simplify=False)
+                    ),
+                    go.Scatter(
+                        x=[row['b'], row['b']],
+                        y=[-20, 20],
+                        mode='lines',
+                        name='b',
+                        line=dict(color='#8038FF', simplify=False)
+                    ),
+                    go.Scatter(
+                        x=[row['c']],
+                        y=[0],
+                        mode='markers',
+                        name='Raiz (c)',
+                        marker=dict(color='#FF4B4B', size=9)
+                    )
+                ])
 
-        configurar_animacion(fig, trazas_por_iteracion)
+            configurar_animacion(fig, trazas_por_iteracion)
+        except Exception as exc:
+            error_msg = str(exc)
 
 if calcular:
     st.divider()
-    col_tabla, col_grafica = st.columns([0.6, 1.4], vertical_alignment='center')
-    with col_grafica:
-        st.plotly_chart(fig, use_container_width=True)
-    with col_tabla:
-        st.dataframe(df, use_container_width=True)
+    if valido:
+        col_tabla, col_grafica = st.columns([0.6, 1.4], vertical_alignment='center')
+        with col_grafica:
+            st.plotly_chart(fig, use_container_width=True)
+        with col_tabla:
+            st.dataframe(df, use_container_width=True)
+    else:
+        st.error(f"Error al calcular la raíz: {error_msg}")

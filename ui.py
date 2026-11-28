@@ -3,25 +3,143 @@ import streamlit as st
 st.set_page_config(page_title="Métodos Numéricos", layout="wide")
 
 
-# 1. Defines tus vistas (pueden ser funciones o rutas a archivos .py)
-def pagina_inicio():
-    st.title("Bienvenido a Métodos Numéricos")
-    st.write("Selecciona un método en el menú lateral para comenzar.")
-
-
-def metodo_biseccion():
-    st.title("Método de Bisección")
-
-
-def metodo_newton():
-    st.title("Método de Newton-Raphson")
-
-
+# 1. Vistas declaradas en ui.py
 def metodo_gauss():
     st.title("Eliminación de Gauss")
+    st.info("Vista en construcción.")
 
 
-# 2. Organizas la navegación por secciones en el sidebar automáticamente
+# Catálogo descriptivo para el índice de la página de inicio
+DESCRIPCION_GRUPOS = {
+    "Raíces de Ecuaciones": {
+        "icono": "📉",
+        "proposito": (
+            "Encontrar los valores $x$ (reales o complejos) donde una función se anula, es decir, $f(x) = 0$."
+        ),
+        "abordaje": (
+            "Primero verifica si cuentas con un intervalo $[a, b]$ con cambio de signo ($f(a)\\cdot f(b) < 0$) para usar "
+            "**métodos cerrados** (Bisección o Falsa Posición, que garantizan convergencia), o si prefieres **métodos abiertos** "
+            "(Secante, Newton-Raphson, Punto Fijo o Müller) que parten de 1, 2 o 3 aproximaciones iniciales para converger más rápido. "
+            "Para polinomios completos, combina Müller con **Deflación** (Horner) para extraer todas las raíces."
+        ),
+        "metodos": [
+            ("Bisección", "Cerrado · Parte a la mitad $[a, b]$ conservando el subintervalo con cambio de signo."),
+            ("Secante", "Abierto · Traza rectas secantes usando dos puntos previos $p_0, p_1$ sin requerir $f'(x)$."),
+            ("Falsa Posición", "Cerrado · Usa la intersección de la recta secante manteniendo el cambio de signo."),
+            ("Newton-Raphson", "Abierto · Usa la recta tangente con $f'(p_0) \\neq 0$ para lograr convergencia cuadrática."),
+            ("Punto Fijo", "Transforma $f(x)=0$ en $x=g(x)$ e itera $p_{i+1}=g(p_i)$ verificando $|g'(x)|<1$."),
+            ("Müller", "Abierto · Interpola una parábola por 3 puntos $(p_0, p_1, p_2)$; halla raíces reales y complejas."),
+            ("Deflación", "Polinomios · Aplica Müller y división sintética (Horner) hasta reducir a grado 2."),
+        ],
+    },
+    "Interpolación": {
+        "icono": "〰️",
+        "proposito": (
+            "Construir un polinomio o función continua por tramos a partir de puntos conocidos $(x_i, y_i)$ para estimar valores intermedios."
+        ),
+        "abordaje": (
+            "Identifica los nodos $(x_i, f(x_i))$ sin repetir abscisas. Usa **Lagrange**, **Fracciones Divididas** o **Neville** "
+            "para obtener o evaluar un único polinomio global cuando tienes pocos puntos; **Hermite** si además conoces las derivadas "
+            "$f'(x_i)$ en los nodos; y **Splines Cúbicos** cuando trabajas con muchos datos y necesitas suavidad sin oscilaciones."
+        ),
+        "metodos": [
+            ("Lagrange", "Construye el polinomio interpolante como combinación lineal de polinomios base $L_k(x)$."),
+            ("Fracciones divididas", "Forma incremental de Newton mediante tabla de diferencias divididas."),
+            ("Hermite", "Ajusta simultáneamente los valores $f(x_i)$ y las derivadas $f'(x_i)$ en cada nodo."),
+            ("Neville", "Evalúa de forma recursiva el polinomio interpolante en un punto $x^*$ sin expandir coeficientes."),
+            ("Splines Cúbicos", "Ajusta polinomios cúbicos por subintervalos asegurando continuidad en $S, S'$ y $S''$."),
+        ],
+    },
+    "Derivación e Integración": {
+        "icono": "⚡",
+        "proposito": (
+            "Aproximar derivadas $f'(x)$ e integrales definidas $\\int_a^b f(x)\\,dx$ cuando la función solo se conoce en puntos discretos o carece de antiderivada elemental."
+        ),
+        "abordaje": (
+            "En **derivación**, elige fórmulas de 2, 3 o 5 puntos según el número de nodos y el orden de precisión $O(h^k)$ deseado, "
+            "y aplica **Extrapolación de Richardson** para combinar pasos $h$ y cancelar términos de error. "
+            "En **integración**, parte de reglas simples (Trapecio, Simpson 1/3 o 3/8), usa sus versiones **múltiples/compuestas** con $n$ "
+            "subintervalos para reducir el error, o emplea **Romberg**, **Cuadratura Adaptativa** y **Cuadratura Gaussiana** para máxima precisión."
+        ),
+        "metodos": [
+            ("Fórmula de 2 Puntos", "Derivación · Diferencias finitas progresiva/regresiva de orden $O(h)$."),
+            ("Fórmula de 3 Puntos", "Derivación · Diferencias centradas o de extremo con error $O(h^2)$."),
+            ("Fórmula de 5 Puntos", "Derivación · Aproximación de alta precisión con error $O(h^4)$."),
+            ("Extrapolación de Richardson", "Derivación · Combina estimaciones con distintos pasos $h$ para elevar la precisión."),
+            ("Regla del Trapecio", "Integración · Aproxima la integral mediante un segmento lineal (grado 1)."),
+            ("Regla de Simpson 1/3", "Integración · Aproxima mediante una parábola (grado 2) en 3 nodos."),
+            ("Regla de Simpson 3/8", "Integración · Aproxima mediante un polinomio cúbico (grado 3) en 4 nodos."),
+            ("Método de Romberg", "Integración · Aplica extrapolación de Richardson sobre el trapecio compuesto."),
+            ("Cuadratura Adaptativa", "Integración · Refina automáticamente los subintervalos con mayor error estimado."),
+            ("Cuadratura Gaussiana", "Integración · Selecciona nodos y pesos óptimos para exactitud hasta grado $2n-1$."),
+            ("Múltiple Regla del Trapecio", "Integración compuesta · Divide $[a, b]$ en $n$ trapecios."),
+            ("Múltiple Regla de Simpson 1/3", "Integración compuesta · Divide $[a, b]$ en $n$ (par) subintervalos."),
+            ("Múltiple Regla de Simpson 3/8", "Integración compuesta · Divide $[a, b]$ en $n$ (múltiplo de 3) subintervalos."),
+        ],
+    },
+    "Sistemas de Ecuaciones": {
+        "icono": "🔢",
+        "proposito": (
+            "Resolver sistemas de ecuaciones lineales $A\\mathbf{x} = \\mathbf{b}$ para hallar el vector incógnita $\\mathbf{x}$."
+        ),
+        "abordaje": (
+            "Plantea la matriz aumentada $[A \\mid \\mathbf{b}]$, reduce el sistema a una forma triangular superior mediante operaciones "
+            "elementales de renglón (cuidando elegir pivotes no nulos) y obtén cada variable mediante sustitución hacia atrás."
+        ),
+        "metodos": [
+            ("Eliminación de Gauss", "Escalonamiento de la matriz aumentada seguido de sustitución regresiva."),
+        ],
+    },
+}
+
+
+def pagina_inicio():
+    st.title("🏠 Bienvenido a Métodos Numéricos")
+    st.markdown(
+        "Plataforma interactiva para estudiar, calcular y visualizar los métodos numéricos del curso. "
+        "Usa el menú lateral o los accesos directos de abajo para abrir cualquier tema."
+    )
+
+    with st.container(border=True):
+        st.subheader("🧭 Manera general de abordar cualquier método")
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            st.markdown("**1. Plantear el modelo**\n\nDefine $f(x)$, el polinomio, la tabla de datos $(x_i, y_i)$ o la matriz $[A\\mid \\mathbf{b}]$ según el problema.")
+        with c2:
+            st.markdown("**2. Verificar hipótesis**\n\nComprueba continuidad, derivabilidad, cambio de signo ($f(a)f(b)<0$), $|g'(x)|<1$ o condición de nodos.")
+        with c3:
+            st.markdown("**3. Elegir parámetros**\n\nFija aproximaciones iniciales ($a, b, p_0, p_1, p_2$), tamaño de paso $h$, tolerancia $\\varepsilon$ y máximo de iteraciones.")
+        with c4:
+            st.markdown("**4. Analizar resultados**\n\nRevisa la tabla paso a paso, verifica que el error disminuya debajo de $\\varepsilon$ e interpreta la gráfica.")
+
+    st.divider()
+    st.subheader("📚 Índice de temas y grupos de métodos")
+
+    secciones = [
+        ("Raíces de Ecuaciones", "Raíces de Ecuaciones", True),
+        ("Interpolación", "Interpolacion", False),
+        ("Derivación e Integración", "Derivacion e integracion", False),
+        ("Sistemas de Ecuaciones", "Sistemas de Ecuaciones", False),
+    ]
+
+    for titulo_sec, clave_nav, expandido in secciones:
+        info = DESCRIPCION_GRUPOS[titulo_sec]
+        paginas_sec = paginas[clave_nav]
+
+        with st.expander(f"{info['icono']} {titulo_sec} ({len(paginas_sec)} métodos)", expanded=expandido):
+            st.markdown(f"**Propósito general:** {info['proposito']}")
+            st.markdown(f"**Cómo abordarlos:** {info['abordaje']}")
+            st.markdown("**Métodos incluidos:**")
+
+            for page_obj, (nombre, resumen) in zip(paginas_sec, info["metodos"]):
+                col_link, col_desc = st.columns([0.32, 0.68], vertical_alignment="center")
+                with col_link:
+                    st.page_link(page_obj, label=nombre, use_container_width=True)
+                with col_desc:
+                    st.markdown(resumen)
+
+
+# 2. Navegación organizada por secciones en el sidebar
 paginas = {
     "General": [
         st.Page(pagina_inicio, title="Inicio", icon="🏠", default=True),
@@ -33,16 +151,12 @@ paginas = {
         st.Page('raices/secante.py', title="Secante", icon="📉"),
         st.Page('raices/falsa_posicion.py', title='Falsa Posicion', icon='📉'),
         st.Page('raices/newton_rapshon.py', title='Newton - Rapshon', icon="📉"),
-        # TODO: Metodo de punto fijo
         st.Page('raices/punto-fijo.py', title='Punto Fijo', icon="📉"),
-        # TODO: Metodo de Muller
         st.Page('raices/muller.py', title='Muller', icon="📉"),
-        # TODO: Metodo de Deflacion
         st.Page('raices/deflacion.py', title='Deflacion', icon="📉"),
     ],
 
     "Interpolacion": [
-        # TODO: Metodo de Lagrange
         st.Page('interpolacion/lagrange.py', title='Lagrange', icon='〰️'),
         # TODO: Metodo de Fracciones divididas
         st.Page('interpolacion/fracciones_divididas.py', title='Fracciones divididas', icon='〰️'),
@@ -90,7 +204,7 @@ paginas = {
 # 3. Creas el navegador y ejecutas la página seleccionada
 pg = st.navigation(paginas, position="sidebar")
 
-# Puedes seguir agregando controles globales al sidebar debajo de la navegación:
+# Controles globales en el sidebar
 with st.sidebar:
     st.markdown('### Autores:\n'
                 '- Hernandez Carrillo Hugo\n'

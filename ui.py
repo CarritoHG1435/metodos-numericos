@@ -165,11 +165,8 @@ paginas = {
     ],
 
     "Derivacion e integracion": [
-        # TODO: Metodo de derivacion por 2 puntos
         st.Page('di_numerica/derivacion/2_puntos.py', title='Fórmula de 2 Puntos', icon='⚡', url_path='2-puntos'),
-        # TODO: Metodo de derivacion por 3 puntos
         st.Page('di_numerica/derivacion/3_puntos.py', title='Fórmula de 3 Puntos', icon='⚡', url_path='3-puntos'),
-        # TODO: Metodo de derivacion por 5 puntos
         st.Page('di_numerica/derivacion/5_puntos.py', title='Fórmula de 5 Puntos', icon='⚡', url_path='5-puntos'),
         # TODO: Metodo de extrapolacion de richardson
         st.Page('di_numerica/derivacion/richardson.py', title='Extrapolación de Richardson', icon='⚡'),

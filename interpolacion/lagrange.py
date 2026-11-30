@@ -134,10 +134,13 @@ with st.expander("📖 Ver fórmula y teoría"):
         teoria = file.read()
     st.markdown(teoria)
 
-df_inicial = pd.DataFrame({
-    "x": [-1.0, 1.0, 2.0, 3.0],
-    "y": [3.0, -2.0, 4.0, 2.0],
-})
+if "lagrange_df" not in st.session_state:
+    st.session_state.lagrange_df = pd.DataFrame({
+        "x": [-1.0, 1.0, 2.0, 3.0],
+        "y": [3.0, -2.0, 4.0, 2.0],
+    })
+if "lagrange_ver" not in st.session_state:
+    st.session_state.lagrange_ver = 0
 
 valido = False
 error_msg = None
@@ -149,66 +152,89 @@ x_eval = None
 y_eval = None
 fig = None
 
-with st.form("form_lagrange"):
-    st.subheader("Puntos de interpolación $(x_i, y_i)$")
-    st.caption("Edita las celdas, agrega nuevas filas con `+` o elimina filas seleccionándolas.")
+st.subheader("Puntos de interpolación $(x_i, y_i)$")
+st.caption("Edita las celdas, usa los botones para agregar o quitar puntos, o selecciona filas en la tabla para eliminarlas.")
 
-    tabla_editada = st.data_editor(
-        df_inicial,
-        num_rows="dynamic",
-        use_container_width=True,
-        column_config={
-            "x": st.column_config.NumberColumn("x", format="%.6g", required=True),
-            "y": st.column_config.NumberColumn("y = f(x)", format="%.6g", required=True),
-        },
-        key="editor_lagrange",
+tabla_editada = st.data_editor(
+    st.session_state.lagrange_df,
+    num_rows="dynamic",
+    use_container_width=True,
+    column_config={
+        "x": st.column_config.NumberColumn("x", format="%.6g", required=False),
+        "y": st.column_config.NumberColumn("y = f(x)", format="%.6g", required=False),
+    },
+    key=f"editor_lagrange_{st.session_state.lagrange_ver}",
+)
+
+df_actual = tabla_editada.dropna(how="all").reset_index(drop=True)
+col_add, col_del, col_count = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
+with col_add:
+    if st.button("➕ Agregar punto", key="lagrange_add", use_container_width=True):
+        nuevo_x = float(df_actual["x"].dropna().iloc[-1]) + 1.0 if not df_actual["x"].dropna().empty else 0.0
+        st.session_state.lagrange_df = pd.concat(
+            [df_actual, pd.DataFrame({"x": [nuevo_x], "y": [0.0]})],
+            ignore_index=True,
+        )
+        st.session_state.lagrange_ver += 1
+        st.rerun()
+with col_del:
+    if st.button("➖ Quitar último punto", key="lagrange_del", disabled=(len(df_actual) <= 1), use_container_width=True):
+        st.session_state.lagrange_df = df_actual.iloc[:-1].copy()
+        st.session_state.lagrange_ver += 1
+        st.rerun()
+with col_count:
+    st.caption(f"Puntos actuales: **{len(df_actual)}**")
+
+col_eval, col_opt = st.columns([0.6, 0.4], vertical_alignment="bottom")
+with col_eval:
+    x_eval_str = st.text_input(
+        "Evaluar P(x) en un punto (opcional)",
+        value="",
+        help="Deja vacío si solo deseas obtener el polinomio; ej: 0.5",
+        key="lagrange_x_eval",
+    )
+with col_opt:
+    mostrar_bases = st.checkbox(
+        "Mostrar términos yᵢ·Lₙ,ᵢ(x) en la gráfica",
+        value=False,
+        key="lagrange_bases",
     )
 
-    col_eval, col_opt = st.columns([0.6, 0.4], vertical_alignment="bottom")
-    with col_eval:
-        x_eval_str = st.text_input(
-            "Evaluar P(x) en un punto (opcional)",
-            value="",
-            help="Deja vacío si solo deseas obtener el polinomio; ej: 0.5",
+calcular = st.button("🚀 Calcular Polinomio", type="primary", use_container_width=True, key="lagrange_calc")
+
+if calcular:
+    try:
+        df_limpio = df_actual
+        if df_limpio.empty:
+            raise ValueError("Debes ingresar al menos un punto (x, y).")
+        if df_limpio["x"].isna().any() or df_limpio["y"].isna().any():
+            raise ValueError("Todas las filas usadas deben tener valores válidos en x y en y.")
+
+        xs = [float(v) for v in df_limpio["x"].tolist()]
+        ys = [float(v) for v in df_limpio["y"].tolist()]
+
+        if len(set(xs)) != len(xs):
+            raise ValueError("Los valores de x deben ser distintos entre sí para evitar división entre cero.")
+
+        pol = lagrange(xs, ys)
+        n = len(xs)
+        bases = [sp.simplify(pol_lagrange(xs, n, i)) for i in range(n)]
+
+        if x_eval_str.strip():
+            x_eval = float(sp.sympify(x_eval_str.strip()).evalf())
+            y_eval = float(sp.N(pol.subs(sp.Symbol("x"), x_eval)))
+
+        fig = _crear_grafica_interactiva(
+            pol,
+            xs,
+            ys,
+            x_eval=x_eval,
+            y_eval=y_eval,
+            mostrar_bases=mostrar_bases,
         )
-    with col_opt:
-        mostrar_bases = st.checkbox("Mostrar términos yᵢ·Lₙ,ᵢ(x) en la gráfica", value=False)
-
-    calcular = st.form_submit_button("🚀 Calcular Polinomio", use_container_width=True)
-
-    if calcular:
-        try:
-            df_limpio = tabla_editada.dropna(how="all")
-            if df_limpio.empty:
-                raise ValueError("Debes ingresar al menos un punto (x, y).")
-            if df_limpio["x"].isna().any() or df_limpio["y"].isna().any():
-                raise ValueError("Todas las filas usadas deben tener valores válidos en x y en y.")
-
-            xs = [float(v) for v in df_limpio["x"].tolist()]
-            ys = [float(v) for v in df_limpio["y"].tolist()]
-
-            if len(set(xs)) != len(xs):
-                raise ValueError("Los valores de x deben ser distintos entre sí para evitar división entre cero.")
-
-            pol = lagrange(xs, ys)
-            n = len(xs)
-            bases = [sp.simplify(pol_lagrange(xs, n, i)) for i in range(n)]
-
-            if x_eval_str.strip():
-                x_eval = float(sp.sympify(x_eval_str.strip()).evalf())
-                y_eval = float(sp.N(pol.subs(sp.Symbol("x"), x_eval)))
-
-            fig = _crear_grafica_interactiva(
-                pol,
-                xs,
-                ys,
-                x_eval=x_eval,
-                y_eval=y_eval,
-                mostrar_bases=mostrar_bases,
-            )
-            valido = True
-        except Exception as exc:
-            error_msg = str(exc)
+        valido = True
+    except Exception as exc:
+        error_msg = str(exc)
 
 if calcular:
     st.divider()

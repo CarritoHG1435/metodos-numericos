@@ -158,11 +158,8 @@ paginas = {
 
     "Interpolacion": [
         st.Page('interpolacion/lagrange.py', title='Lagrange', icon='〰️'),
-        # TODO: Metodo de Fracciones divididas
         st.Page('interpolacion/fracciones_divididas.py', title='Fracciones divididas', icon='〰️'),
-        # TODO: Metodo de Hermite
         st.Page('interpolacion/hermite.py', title='Hermite', icon='〰️'),
-        # TODO: Metodo de Neville
         st.Page('interpolacion/neville.py', title='Neville', icon='〰️'),
         # TODO: Metodo de Splines Cubicos
         st.Page('interpolacion/splines.py', title='Splines Cubicos', icon='〰️'),

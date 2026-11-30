@@ -161,7 +161,6 @@ paginas = {
         st.Page('interpolacion/fracciones_divididas.py', title='Fracciones divididas', icon='〰️'),
         st.Page('interpolacion/hermite.py', title='Hermite', icon='〰️'),
         st.Page('interpolacion/neville.py', title='Neville', icon='〰️'),
-        # TODO: Metodo de Splines Cubicos
         st.Page('interpolacion/splines.py', title='Splines Cubicos', icon='〰️'),
     ],
 

@@ -66,15 +66,37 @@ DESCRIPCION_GRUPOS = {
             ("Fórmula de 3 Puntos", "Derivación · Diferencias centradas o de extremo con error $O(h^2)$."),
             ("Fórmula de 5 Puntos", "Derivación · Aproximación de alta precisión con error $O(h^4)$."),
             ("Extrapolación de Richardson", "Derivación · Combina estimaciones con distintos pasos $h$ para elevar la precisión."),
-            ("Regla del Trapecio", "Integración · Aproxima la integral mediante un segmento lineal (grado 1)."),
-            ("Regla de Simpson 1/3", "Integración · Aproxima mediante una parábola (grado 2) en 3 nodos."),
-            ("Regla de Simpson 3/8", "Integración · Aproxima mediante un polinomio cúbico (grado 3) en 4 nodos."),
+            ("Regla del Trapecio", "Integración (simple y compuesta) · Aproxima mediante segmentos lineales $P_1(x)$ en $n$ subintervalos."),
+            ("Regla de Simpson 1/3", "Integración (simple y compuesta) · Aproxima mediante parábolas $P_2(x)$ en $n = 2k$ (par) subintervalos."),
+            ("Regla de Simpson 3/8", "Integración (simple y compuesta) · Aproxima mediante cúbicas $P_3(x)$ en $n = 3k$ (múltiplo de 3) subintervalos."),
             ("Método de Romberg", "Integración · Aplica extrapolación de Richardson sobre el trapecio compuesto."),
             ("Cuadratura Adaptativa", "Integración · Refina automáticamente los subintervalos con mayor error estimado."),
             ("Cuadratura Gaussiana", "Integración · Selecciona nodos y pesos óptimos para exactitud hasta grado $2n-1$."),
-            ("Múltiple Regla del Trapecio", "Integración compuesta · Divide $[a, b]$ en $n$ trapecios."),
-            ("Múltiple Regla de Simpson 1/3", "Integración compuesta · Divide $[a, b]$ en $n$ (par) subintervalos."),
-            ("Múltiple Regla de Simpson 3/8", "Integración compuesta · Divide $[a, b]$ en $n$ (múltiplo de 3) subintervalos."),
+        ],
+    },
+    "Ecuaciones Diferenciales Ordinarias": {
+        "icono": "📐",
+        "proposito": (
+            "Aproximar numéricamente la solución $y(t)$ de un Problema de Valor Inicial (PVI) $y' = f(t, y)$ "
+            "con $y(a) = \\alpha_0$ en $[a, b]$, así como EDOs de orden $n$ reducidas a sistemas de primer orden."
+        ),
+        "abordaje": (
+            "Comienza con métodos de **un paso** (**Euler** y **Taylor**) usando el desarrollo en serie de Taylor; "
+            "para evitar derivadas de orden superior manteniendo precisión $O(h^2)$–$O(h^4)$, usa **Runge-Kutta** "
+            "(**RK2**, **RK3**, **RK4**) o **RKF45** cuando necesites paso adaptativo según una tolerancia $\\varepsilon$. "
+            "Para mayor eficiencia usa **métodos multipaso** (**Adams-Bashforth** explícito y **Adams-Moulton** implícito / "
+            "predictor–corrector, inicializados con RK4) y reduce **EDOs de orden $n$** a un sistema $\\mathbf{u}' = \\mathbf{f}(t, \\mathbf{u})$."
+        ),
+        "metodos": [
+            ("Euler", "Un paso · Orden $O(h)$; aproxima $y(t_{i+1})$ usando únicamente la pendiente inicial $f(t_i, w_i)$."),
+            ("Taylor", "Un paso · Orden $O(h^n)$; utiliza derivadas totales sucesivas $f^{(k)}(t, y)$ por regla de la cadena."),
+            ("Runge-Kutta 2 (RK2)", "Un paso · Orden $O(h^2)$ (Punto Medio); iguala a Taylor de orden 2 sin calcular derivadas."),
+            ("Runge-Kutta 3 (RK3)", "Un paso · Orden $O(h^3)$; combina tres evaluaciones de $f(t, y)$ por paso."),
+            ("Runge-Kutta 4 (RK4)", "Un paso · Orden $O(h^4)$; método clásico de cuatro pendientes y base para multipaso."),
+            ("Runge-Kutta-Fehlberg (RKF45)", "Paso adaptativo · Compara RK4 y RK5 con 6 etapas para ajustar dinámicamente el tamaño de paso $h$."),
+            ("Adams-Bashforth", "Multipaso explícito · Usa 2, 3 o 4 aproximaciones previas ($w_i, w_{i-1}, \\dots$) calculadas inicialmente con RK4."),
+            ("Adams-Moulton", "Multipaso implícito · De 2 o 3 pasos; suele aplicarse en esquema predictor–corrector junto con Adams-Bashforth."),
+            ("EDOs de Orden n (Sistemas)", "Orden superior · Reduce $y^{(n)} = F(t, y, y', \\dots, y^{(n-1)})$ a un sistema de $n$ EDOs de 1er orden resuelto vectorialmente."),
         ],
     },
     "Sistemas de Ecuaciones": {
@@ -119,6 +141,7 @@ def pagina_inicio():
         ("Raíces de Ecuaciones", "Raíces de Ecuaciones", True),
         ("Interpolación", "Interpolacion", False),
         ("Derivación e Integración", "Derivacion e integracion", False),
+        ("Ecuaciones Diferenciales Ordinarias", "Ecuaciones Diferenciales Ordinarias", False),
         ("Sistemas de Ecuaciones", "Sistemas de Ecuaciones", False),
     ]
 
@@ -168,26 +191,24 @@ paginas = {
         st.Page('di_numerica/derivacion/2_puntos.py', title='Fórmula de 2 Puntos', icon='⚡', url_path='2-puntos'),
         st.Page('di_numerica/derivacion/3_puntos.py', title='Fórmula de 3 Puntos', icon='⚡', url_path='3-puntos'),
         st.Page('di_numerica/derivacion/5_puntos.py', title='Fórmula de 5 Puntos', icon='⚡', url_path='5-puntos'),
-        # TODO: Metodo de extrapolacion de richardson
         st.Page('di_numerica/derivacion/richardson.py', title='Extrapolación de Richardson', icon='⚡'),
-        # TODO: Metodo de integracion por regla del trapecio
         st.Page('di_numerica/integracion/trapecio.py', title='Regla del Trapecio', icon='🧱'),
-        # TODO: Metodo de integracion por regla de simpson 1/3
         st.Page('di_numerica/integracion/simpson13.py', title='Regla de Simpson 1/3', icon='🧱'),
-        # TODO: Metodo de integracion por regla de simpson 3/8
         st.Page('di_numerica/integracion/simpson38.py', title='Regla de Simpson 3/8', icon='🧱'),
-        # TODO: Metodo de integracion de Romberg
         st.Page('di_numerica/integracion/rombert.py', title='Método de Romberg', icon='🧱'),
-        # TODO: Metodo de integracion por cuadratura adaptativa
         st.Page('di_numerica/integracion/cuadratura_adaptiva.py', title='Cuadratura Adaptativa', icon='🧱'),
-        # TODO: Metodo de integracion por cuadratura gaussiana
         st.Page('di_numerica/integracion/cuadratura_gaussiana.py', title='Cuadratura Gaussiana', icon='🧱'),
-        # TODO: Metodo de integracion multiple por regla del trapecio
-        st.Page('di_numerica/integracion/multiple_trapecio.py', title='Multiple Regla del Trapecio', icon='🧱'),
-        # TODO: Metodo de integracion multiple por regla de simpson 1/3
-        st.Page('di_numerica/integracion/multiple_simpson13.py', title='Multiple Regla de Simpson 1/3', icon='🧱'),
-        # TODO: Metodo de integracion multiple por regla de simpson 3/8
-        st.Page('di_numerica/integracion/multiple_simpson38.py', title='Multiple Regla de Simpson 3/8', icon='🧱'),
+    ],
+    "Ecuaciones Diferenciales Ordinarias": [
+        st.Page('edos/euler.py', title='Euler', icon='📐'),
+        st.Page('edos/taylor.py', title='Taylor', icon='📐'),
+        st.Page('edos/rk2.py', title='Runge-Kutta 2 (RK2)', icon='📐'),
+        st.Page('edos/rk3.py', title='Runge-Kutta 3 (RK3)', icon='📐'),
+        st.Page('edos/rk4.py', title='Runge-Kutta 4 (RK4)', icon='📐'),
+        st.Page('edos/rkf45.py', title='Runge-Kutta-Fehlberg (RKF45)', icon='📐'),
+        st.Page('edos/adams_bashforth.py', title='Adams-Bashforth', icon='📐'),
+        st.Page('edos/adams_moulton.py', title='Adams-Moulton', icon='📐'),
+        st.Page('edos/orden_n.py', title='EDOs de Orden n (Sistemas)', icon='📐'),
     ],
     "Sistemas de Ecuaciones": [
         st.Page(metodo_gauss, title="Eliminación de Gauss", icon="🔢"),

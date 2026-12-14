@@ -1,0 +1,237 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{multicol}
+\usepackage[letterpaper,left=0.32in,right=0.32in,top=0.26in,bottom=0.26in]{geometry}
+\usepackage{array}
+
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.9pt}
+\setlength{\columnsep}{10pt}
+\setlength{\columnseprule}{0.4pt}
+\setlength{\jot}{1.0pt}
+
+\newcommand{\sechead}[1]{%
+  \vspace{2.2pt}%
+  {\fontsize{8.2}{9.2}\selectfont\bfseries #1}\\[-2.6pt]%
+  \rule{\linewidth}{0.55pt}\vspace{0.9pt}%
+}
+
+\newcommand{\subhead}[1]{%
+  \vspace{1.4pt}\textbf{#1}\par\nobreak\vspace{0.15pt}%
+}
+
+\begin{document}
+\fontsize{7.0}{8.15}\selectfont
+\abovedisplayskip=1.4pt
+\belowdisplayskip=1.4pt
+\abovedisplayshortskip=0.8pt
+\belowdisplayshortskip=0.8pt
+
+% Encabezado
+\begin{center}
+  {\fontsize{13.0}{14.5}\selectfont\bfseries Formulario de Métodos Numéricos — 2do Parcial}\\[1.2pt]
+  {\fontsize{7.1}{8.1}\selectfont Taylor e Interpolación $\cdot$ Derivación Numérica $\cdot$ Richardson y Romberg $\cdot$ Newton-Cotes $\cdot$ Adaptativa $\cdot$ Gauss-Legendre $\cdot$ Integración Doble}\\[2.2pt]
+  \rule{\textwidth}{0.65pt}
+\end{center}
+\vspace{-8pt}
+
+\begin{multicols}{2}
+
+% =====================================================
+% 1. TAYLOR E INTERPOLACION
+% =====================================================
+\sechead{1. Taylor e Interpolación (Base para Derivación)}
+
+\subhead{Polinomio de Taylor y Resto de Lagrange}
+Alrededor de $x_0$ con $h = x - x_0$ (grado $n \implies$ resto $R_n = O(h^{n+1})$):
+\[
+  f(x) = \sum_{k=0}^{n}\frac{f^{(k)}(x_0)}{k!}(x - x_0)^k + R_n(x), \quad
+  R_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}(x - x_0)^{n+1}
+\]
+
+\subhead{Diferencias Divididas de Newton}
+\[
+  P_n(x) = f[x_0] + \sum_{k=1}^{n} f[x_0,\dots,x_k]\prod_{j=0}^{k-1}(x - x_j)
+\]
+\[
+  f[x_i] = f_i, \qquad
+  f[x_i,\dots,x_{i+k}] = \frac{f[x_{i+1},\dots,x_{i+k}] - f[x_i,\dots,x_{i+k-1}]}{x_{i+k} - x_i}
+\]
+
+% =====================================================
+% 2. DERIVACION NUMERICA
+% =====================================================
+\sechead{2. Derivación Numérica}
+
+\subhead{Fórmula General de Lagrange ($n+1$ nodos) y Error en $x_k$}
+\[
+  f'(x_k) = \sum_{j=0}^{n} f_j\,L'_{n,j}(x_k) + \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{\substack{j=0\\j\ne k}}^{n}(x_k - x_j), \;\;
+  L_{n,j}(x) = \prod_{\substack{i=0\\i\ne j}}^{n}\frac{x - x_i}{x_j - x_i}
+\]
+
+\subhead{Nodos Desigualmente Espaciados (3 Puntos)}
+\[
+  f'(x) \approx f_0\frac{2x-x_1-x_2}{(x_0-x_1)(x_0-x_2)} + f_1\frac{2x-x_0-x_2}{(x_1-x_0)(x_1-x_2)} + f_2\frac{2x-x_0-x_1}{(x_2-x_0)(x_2-x_1)}
+\]
+
+\subhead{Nodos Equiespaciados ($x_i = x_0 + i h,\; h > 0,\; f_i = f(x_i)$)}
+\textbf{2 Puntos — $O(h)$:}
+\begin{align*}
+  \text{Prog.:}\; f'(x_0) &\approx \frac{f(x_0+h)-f(x_0)}{h}, & E &= -\frac{h}{2}\,f''(\xi) \\
+  \text{Regr.:}\; f'(x_0) &\approx \frac{f(x_0)-f(x_0-h)}{h}, & E &= \frac{h}{2}\,f''(\xi)
+\end{align*}
+
+\textbf{3 Puntos — $O(h^2)$:}
+\begin{align*}
+  x_0:\; f'(x_0) &\approx \frac{1}{2h}[-3f_0 + 4f_1 - f_2], & E &= \frac{h^2}{3}\,f'''(\xi) \\
+  x_1:\; f'(x_1) &\approx \frac{1}{2h}[-f_0 + f_2], & E &= -\frac{h^2}{6}\,f'''(\xi) \\
+  x_2:\; f'(x_2) &\approx \frac{1}{2h}[f_0 - 4f_1 + 3f_2], & E &= \frac{h^2}{3}\,f'''(\xi)
+\end{align*}
+
+\textbf{5 Puntos — $O(h^4)$:}
+\begin{align*}
+  x_0:\; f'(x_0) &\approx \frac{1}{12h}[-25f_0 + 48f_1 - 36f_2 + 16f_3 - 3f_4], & E &= \frac{h^4}{5}\,f^{(5)}(\xi) \\
+  x_1:\; f'(x_1) &\approx \frac{1}{12h}[-3f_0 - 10f_1 + 18f_2 - 6f_3 + f_4], & E &= -\frac{h^4}{20}\,f^{(5)}(\xi) \\
+  x_2:\; f'(x_2) &\approx \frac{1}{12h}[f_0 - 8f_1 + 8f_3 - f_4], & E &= \frac{h^4}{30}\,f^{(5)}(\xi) \\
+  x_3:\; f'(x_3) &\approx \frac{1}{12h}[-f_0 + 6f_1 - 18f_2 + 10f_3 + 3f_4], & E &= -\frac{h^4}{20}\,f^{(5)}(\xi) \\
+  x_4:\; f'(x_4) &\approx \frac{1}{12h}[3f_0 - 16f_1 + 36f_2 - 48f_3 + 25f_4], & E &= \frac{h^4}{5}\,f^{(5)}(\xi)
+\end{align*}
+
+% =====================================================
+% 3. EXTRAPOLACION DE RICHARDSON
+% =====================================================
+\sechead{3. Extrapolación de Richardson}
+Con pasos $h_i = \frac{h}{2^i}$ ($i \ge 0$), $N_{i,0} = M(h/2^i)$ y parada $|N_{i,i}-N_{i,i-1}| \le \varepsilon$:
+
+\subhead{Caso A: Error $E(h) = K_1 h + K_2 h^2 + K_3 h^3 + \dots$ (p. ej. 2 puntos)}
+\[
+  N_{i,j} = N_{i,j-1} + \frac{N_{i,j-1} - N_{i-1,j-1}}{2^j - 1} \qquad (1 \le j \le i)
+\]
+Columna $j$: orden $O(h^{j+1})$ (denominadores $1, 3, 7, 15, \dots$).
+
+\subhead{Caso B: Error $E(h) = K_1 h^2 + K_2 h^4 + \dots$ (3 pts. centrada / Burden 4.2)}
+Para $N_1(h) = \frac{f(x_0+h)-f(x_0-h)}{2h}$ (en tabla $N_{i,j}$ o notación Burden $N_j(h)$, $j\ge 2$):
+\begin{align*}
+  N_{i,j} &= N_{i,j-1} + \frac{N_{i,j-1} - N_{i-1,j-1}}{4^j - 1} \quad (1 \le j \le i) \\
+  N_j(h) &= N_{j-1}(h/2) + \frac{N_{j-1}(h/2) - N_{j-1}(h)}{4^{j-1} - 1}
+\end{align*}
+Columna $j$: orden $O(h^{2j+2})$ (denom. $3, 15, 63, \dots$; $N_3(h)$ es $O(h^6)$).
+
+% =====================================================
+% 4. METODO DE ROMBERG
+% =====================================================
+\sechead{4. Método de Romberg (Trapecio + Richardson)}
+Particiones $N_i = 2^i$, pasos $h_i = \frac{b-a}{2^i}$ y $R_{i,0} = T(2^i)$ (Trapecio Compuesto):
+\[
+  R_{i,j} = R_{i,j-1} + \frac{R_{i,j-1} - R_{i-1,j-1}}{4^j - 1} \qquad (1 \le j \le i)
+\]
+Col. $j$: $O(h^{2j+2})$ (denom. $3, 15, 63, \dots$; orden $O(h^8)$ es $R_{3,3}$). Criterios de parada:
+\[
+  |R_{i,i} - R_{i,i-1}| \le \varepsilon \qquad \text{o} \qquad
+  \varepsilon_a = \left|\frac{R_{i,i} - R_{i,i-1}}{R_{i,i}}\right|\times 100\% \le \varepsilon_s
+\]
+
+\columnbreak
+
+% =====================================================
+% 5. INTEGRACION NUMERICA (NEWTON-COTES)
+% =====================================================
+\sechead{5. Integración Numérica (Newton-Cotes)}
+Partición uniforme de $[a,b]$ en $n$ tramos: $h = \frac{b-a}{n}$, $x_i = a + i h$. Promedio: $\bar{f} = \frac{1}{b-a}\int_a^b f(x)\,dx$.
+
+\subhead{Regla del Trapecio ($O(h^2)$) \quad ($M_2 = \max_{[a,b]} |f''(x)|$)}
+Simple ($n=1$): $\int_{x_0}^{x_1} f\,dx \approx \frac{h}{2}[f_0 + f_1]$, $E = -\frac{h^3}{12}f''(\xi)$.
+\[
+  \text{Comp. }(n \ge 1):\; \int_a^b f(x)\,dx \approx \frac{h}{2}\!\left[f_0 + 2\sum_{i=1}^{n-1} f_i + f_n\right]
+\]
+$E = -\frac{b-a}{12}h^2 f''(\xi)$. Cota $|E|\le\varepsilon$: $\;h \le \sqrt{\frac{12\,\varepsilon}{(b-a)\,M_2}}$.
+
+\subhead{Regla de Simpson 1/3 ($O(h^4)$) \quad ($M_4 = \max_{[a,b]} |f^{(4)}(x)|$)}
+Simple ($n=2$): $\int_{x_0}^{x_2} f\,dx \approx \frac{h}{3}[f_0 + 4f_1 + f_2]$, $E = -\frac{h^5}{90}f^{(4)}(\xi)$.
+\[
+  n=2k:\; \int_a^b f(x)\,dx \approx \frac{h}{3}\!\left[f_0 + 2\sum_{j=1}^{k-1} f_{2j} + 4\sum_{j=1}^{k} f_{2j-1} + f_n\right]
+\]
+$E = -\frac{b-a}{180}h^4 f^{(4)}(\xi)$. Cota: $\;h \le \sqrt[4]{\frac{180\,\varepsilon}{(b-a)\,M_4}}$ (tomar $n = \lceil\frac{b-a}{h}\rceil$ par).
+
+\subhead{Regla de Simpson 3/8 ($O(h^4)$)}
+Simple ($n=3$): $\int_{x_0}^{x_3} f\,dx \approx \frac{3h}{8}[f_0 + 3f_1 + 3f_2 + f_3]$, $E = -\frac{3h^5}{80}f^{(4)}(\xi)$.
+\[
+  n=3k:\; \int_a^b f(x)\,dx \approx \frac{3h}{8}\!\left[f_0 + 3\sum_{j=1}^{k}(f_{3j-2}+f_{3j-1}) + 2\sum_{j=1}^{k-1} f_{3j} + f_n\right]
+\]
+$E = -\frac{b-a}{80}h^4 f^{(4)}(\xi) = -\frac{(b-a)^5}{80 n^4}f^{(4)}(\xi)$. Pesos: $1,3,3,2,\dots,3,3,1$.
+
+\subhead{Segmentos Desiguales (Datos Tabulados)}
+\[
+  \int_{x_0}^{x_n} f(x)\,dx \approx \sum_{i=0}^{n-1} \frac{x_{i+1} - x_i}{2}\,[f_i + f_{i+1}]
+\]
+{\fontsize{6.5}{7.5}\selectfont (Para mayor precisión: agrupar tramos contiguos de igual paso $h$ y aplicar Simpson 1/3 en $2k$ tramos o Simpson 3/8 en $3k$ tramos, y Trapecio en tramos aislados.)}
+
+% =====================================================
+% 6. CUADRATURA ADAPTATIVA Y GAUSSIANA
+% =====================================================
+\sechead{6. Cuadratura Adaptativa y Gaussiana}
+
+\subhead{Cuadratura Adaptativa (Simpson 1/3 Recursivo)}
+Con $m = \frac{a+b}{2}$ y $S(u,v)$ Simpson 1/3 simple en $[u,v]$, en cada nodo del árbol:
+\[
+  \varepsilon_{\text{act}} \approx \frac{|S(a,m) + S(m,b) - S(a,b)|}{15}, \qquad I_{\text{nodo}} = S(a,m) + S(m,b)
+\]
+Si $\varepsilon_{\text{act}} \le \varepsilon_{\text{nodo}}$: aceptar ($I_{\text{nodo}}$); si no: dividir $[a,m]$ y $[m,b]$ con $\varepsilon_{\text{nodo}}/2$.
+
+\subhead{Cuadratura Gaussiana (Gauss-Legendre, exacta grado $\le 2n - 1$)}
+Cambio $[a,b] \to [-1,1]$: $x(t) = \frac{b-a}{2}t + \frac{a+b}{2}$, $dx = \frac{b-a}{2}\,dt$:
+\[
+  \text{Simple:}\; \int_a^b f(x)\,dx \approx \frac{b-a}{2}\sum_{i=1}^{n} c_i\,f\!\left(\frac{b-a}{2}t_i + \frac{a+b}{2}\right)
+\]
+\textbf{Compuesta} ($m$ subintervalos $[x_k, x_{k+1}]$, $H = \frac{b-a}{m}$, $x_k = a + k H$):
+\[
+  \int_a^b f(x)\,dx \approx \frac{H}{2}\sum_{k=0}^{m-1}\sum_{i=1}^{n} c_i\,f\!\left(\frac{H}{2}t_i + \frac{x_k + x_{k+1}}{2}\right)
+\]
+\begin{center}
+\vspace{-3pt}
+\fontsize{6.3}{7.2}\selectfont
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}c@{\;\;}c@{\;\;}l@{\;\;}l@{}}
+\hline
+$n$ & Gr. & Nodos $t_i$ (cada $\pm t_i$ comparte $c_i$) & Pesos $c_i$ \\
+\hline
+$2$ & $3$ & $\pm\sqrt{1/3} \approx \pm 0.577350$ & $1$ \\
+$3$ & $5$ & $0,\; \pm\sqrt{3/5} \approx \pm 0.774597$ & $8/9,\; 5/9$ \\
+$4$ & $7$ & $\pm 0.339981,\; \pm 0.861136$ & $0.652145,\; 0.347855$ \\
+$5$ & $9$ & $0,\; \pm 0.538469,\; \pm 0.906180$ & $0.568889,\; 0.478629,\; 0.236927$ \\
+$6$ & $11$ & $\pm 0.238619,\; \pm 0.661209,\; \pm 0.932470$ & $0.467914,\; 0.360762,\; 0.171324$ \\
+\hline
+\end{tabular}
+\vspace{-3pt}
+\end{center}
+
+% =====================================================
+% 7. INTEGRACION DOBLE COMPUESTA
+% =====================================================
+\sechead{7. Integración Doble Compuesta (Constantes y Variables)}
+Pesos: Trapecio $v_i^{(n)} = \{1 \text{ si } i\in\{0,n\};\; 2 \text{ si } 0<i<n\}$. Simpson 1/3 ($n$ par): $w_i^{(n)} = \{1 \text{ si } i\in\{0,n\};\; 4 \text{ si } i \text{ impar};\; 2 \text{ si } i \text{ par}\}$.
+Malla: $h_x = \frac{b-a}{n}$, $x_i = a+i h_x$; en $[c,d]$: $h_y = \frac{d-c}{m}$, $y_j = c+j h_y$; en $[c(x),d(x)]$: $h_{y,i} = \frac{d(x_i)-c(x_i)}{m}$, $y_{i,j} = c(x_i)+j h_{y,i}$.
+
+\subhead{Trapecio Compuesto ($n, m \ge 1$, error $O(h_x^2 + h_y^2)$)}
+\[
+  \int_a^b\!\!\int_c^d f(x,y)\,dy\,dx \approx \frac{h_x h_y}{4}\sum_{i=0}^{n}\sum_{j=0}^{m} v_i^{(n)} v_j^{(m)} f(x_i,y_j)
+\]
+\[
+  \int_a^b\!\!\int_{c(x)}^{d(x)} f(x,y)\,dy\,dx \approx \frac{h_x}{2}\sum_{i=0}^{n} v_i^{(n)}\!\left[\frac{h_{y,i}}{2}\sum_{j=0}^{m} v_j^{(m)} f(x_i,y_{i,j})\right]
+\]
+
+\subhead{Simpson 1/3 Compuesto ($n, m$ pares, error $O(h_x^4 + h_y^4)$)}
+\[
+  \int_a^b\!\!\int_c^d f(x,y)\,dy\,dx \approx \frac{h_x h_y}{9}\sum_{i=0}^{n}\sum_{j=0}^{m} w_i^{(n)} w_j^{(m)} f(x_i,y_j)
+\]
+\[
+  \int_a^b\!\!\int_{c(x)}^{d(x)} f(x,y)\,dy\,dx \approx \frac{h_x}{3}\sum_{i=0}^{n} w_i^{(n)}\!\left[\frac{h_{y,i}}{3}\sum_{j=0}^{m} w_j^{(m)} f(x_i,y_{i,j})\right]
+\]
+
+\end{multicols}
+\end{document}

@@ -1,0 +1,249 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{multicol}
+\usepackage[letterpaper,left=0.32in,right=0.32in,top=0.26in,bottom=0.26in]{geometry}
+\usepackage{array}
+
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.0pt}
+\setlength{\columnsep}{10pt}
+\setlength{\columnseprule}{0.4pt}
+\setlength{\jot}{1.2pt}
+
+\newcommand{\sechead}[1]{%
+  \vspace{2.4pt}%
+  {\fontsize{8.3}{9.3}\selectfont\bfseries #1}\\[-2.6pt]%
+  \rule{\linewidth}{0.55pt}\vspace{1.0pt}%
+}
+
+\newcommand{\subhead}[1]{%
+  \vspace{1.6pt}\textbf{#1}\par\nobreak\vspace{0.2pt}%
+}
+
+\begin{document}
+\fontsize{7.1}{8.3}\selectfont
+\abovedisplayskip=1.6pt
+\belowdisplayskip=1.6pt
+\abovedisplayshortskip=1pt
+\belowdisplayshortskip=1pt
+
+% Encabezado
+\begin{center}
+  {\fontsize{13.0}{14.5}\selectfont\bfseries Formulario de Métodos Numéricos — 3er Parcial}\\[1.2pt]
+  {\fontsize{7.0}{8.0}\selectfont EDOs: Euler $\cdot$ Taylor $\cdot$ Runge-Kutta $\cdot$ RKF45 $\cdot$ Multipaso $\cdot$ Sistemas y Orden $n$ $\cdot$ Aproximación por Mínimos Cuadrados}\\[2.2pt]
+  \rule{\textwidth}{0.65pt}
+\end{center}
+\vspace{-8pt}
+
+\begin{multicols}{2}
+
+% =====================================================
+% 1. EULER Y TAYLOR
+% =====================================================
+\sechead{1. EDOs: Problema de Valor Inicial, Euler y Taylor}
+PVI: $y' = f(t,y)$, $a \le t \le b$, $y(a) = \alpha_0$; paso $h = \frac{b-a}{n}$, $t_i = a + i h$, $w_0 = \alpha_0$.
+Un método de un paso $w_{i+1} = w_i + h\,\phi(t_i, w_i, h)$ tiene error local de truncamiento:
+\[
+  \tau_{i+1}(h) = \frac{y(t_{i+1}) - y(t_i)}{h} - \phi(t_i, y(t_i), h)
+\]
+
+\subhead{Método de Euler — Orden $O(h)$}
+\[
+  w_0 = \alpha_0, \qquad w_{i+1} = w_i + h\,f(t_i, w_i) \qquad (i = 0, 1, \dots, n-1)
+\]
+
+\subhead{Método de Taylor de Orden $n$ — Orden $O(h^n)$}
+\begin{align*}
+  w_{i+1} &= w_i + h\,T^{(n)}(t_i, w_i) \\
+  T^{(n)}(t,y) &= f(t,y) + \frac{h}{2}f'(t,y) + \frac{h^2}{3!}f''(t,y) + \dots + \frac{h^{n-1}}{n!}f^{(n-1)}(t,y)
+\end{align*}
+Derivadas totales por regla de la cadena (sustituyendo $y' = f(t,y)$):
+\[
+  f'(t,y) = \frac{\partial f}{\partial t} + \frac{\partial f}{\partial y}\,f(t,y), \qquad
+  f^{(k)}(t,y) = \frac{d}{dt}\,f^{(k-1)}(t,y)
+\]
+Error local de truncamiento: $\tau_{i+1}(h) = \dfrac{h^n}{(n+1)!}\,y^{(n+1)}(\xi_i) = O(h^n)$.
+
+% =====================================================
+% 2. METODOS DE RUNGE-KUTTA
+% =====================================================
+\sechead{2. Métodos de Runge-Kutta (RK)}
+Igualan el orden de Taylor $O(h^n)$ evaluando únicamente $f(t,y)$ (sin derivadas).
+
+\subhead{RK2 (Punto Medio) — Orden $O(h^2)$}
+\[
+  k_1 = f(t_i, w_i), \qquad w_{i+1} = w_i + h\,f\!\left(t_i + \frac{h}{2},\; w_i + \frac{h}{2}k_1\right)
+\]
+
+\subhead{RK3 — Orden $O(h^3)$}
+\[
+  w_{i+1} = w_i + \frac{h}{6}(k_1 + 4k_2 + k_3)
+\]
+\[
+  k_1 = f(t_i, w_i), \;\;
+  k_2 = f\!\left(t_i+\tfrac{h}{2},\, w_i+\tfrac{h}{2}k_1\right), \;\;
+  k_3 = f(t_i+h,\, w_i - h k_1 + 2h k_2)
+\]
+
+\subhead{RK4 Clásico — Orden $O(h^4)$}
+\[
+  w_{i+1} = w_i + \frac{1}{6}(k_1 + 2k_2 + 2k_3 + k_4)
+\]
+\begin{align*}
+  k_1 &= h\,f(t_i, w_i), &
+  k_2 &= h\,f\!\left(t_i + \tfrac{h}{2},\, w_i + \tfrac{1}{2}k_1\right) \\
+  k_3 &= h\,f\!\left(t_i + \tfrac{h}{2},\, w_i + \tfrac{1}{2}k_2\right), &
+  k_4 &= h\,f(t_i + h,\, w_i + k_3)
+\end{align*}
+
+% =====================================================
+% 3. RUNGE-KUTTA-FEHLBERG (RKF45)
+% =====================================================
+\sechead{3. Runge-Kutta-Fehlberg (RKF45 — Paso Adaptativo)}
+Estima el error combinando RK4 ($w_{i+1}$) y RK5 ($\tilde{w}_{i+1}$) con 6 evaluaciones:
+\begin{align*}
+  k_1 &= h\,f(t_i, w_i) \\
+  k_2 &= h\,f\!\left(t_i + \tfrac{1}{4}h,\; w_i + \tfrac{1}{4}k_1\right) \\
+  k_3 &= h\,f\!\left(t_i + \tfrac{3}{8}h,\; w_i + \tfrac{3}{32}k_1 + \tfrac{9}{32}k_2\right) \\
+  k_4 &= h\,f\!\left(t_i + \tfrac{12}{13}h,\; w_i + \tfrac{1932}{2197}k_1 - \tfrac{7200}{2197}k_2 + \tfrac{7296}{2197}k_3\right) \\
+  k_5 &= h\,f\!\left(t_i + h,\; w_i + \tfrac{439}{216}k_1 - 8k_2 + \tfrac{3680}{513}k_3 - \tfrac{845}{4104}k_4\right) \\
+  k_6 &= h\,f\!\left(t_i + \tfrac{1}{2}h,\; w_i - \tfrac{8}{27}k_1 + 2k_2 - \tfrac{3544}{2565}k_3 + \tfrac{1859}{4104}k_4 - \tfrac{11}{40}k_5\right)
+\end{align*}
+\begin{align*}
+  \text{RK4:}\; w_{i+1} &= w_i + \tfrac{25}{216}k_1 + \tfrac{1408}{2565}k_3 + \tfrac{2197}{4104}k_4 - \tfrac{1}{5}k_5 \\
+  \text{RK5:}\; \tilde{w}_{i+1} &= w_i + \tfrac{16}{135}k_1 + \tfrac{6656}{12825}k_3 + \tfrac{28561}{56430}k_4 - \tfrac{9}{50}k_5 + \tfrac{2}{55}k_6
+\end{align*}
+Control de paso para tolerancia $\varepsilon$:
+\[
+  R = \frac{|\tilde{w}_{i+1} - w_{i+1}|}{h}, \qquad
+  q = \sqrt[4]{\frac{\varepsilon}{2R}} \approx 0.84\,\sqrt[4]{\frac{\varepsilon}{R}}
+\]
+\begin{itemize}
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}\setlength{\leftmargin}{11pt}
+  \item Si $R \le \varepsilon$ (o $q \ge 1$): se acepta $w_{i+1}$ y se actualiza $h \leftarrow q h$ para el sig. paso.
+  \item Si $R > \varepsilon$ (o $q < 1$): se rechaza y se recalcula $w_{i+1}$ con nuevo paso $h \leftarrow q h$.
+\end{itemize}
+
+% =====================================================
+% 4. METODOS MULTIPASO
+% =====================================================
+\sechead{4. Métodos Multipaso (Adams-Bashforth y Adams-Moulton)}
+Notación $f_k = f(t_k, w_k)$. Los valores iniciales $w_1,\dots,w_{m-1}$ se calculan con RK4.
+
+\subhead{Adams-Bashforth (Explícitos)}
+\begin{align*}
+  \text{2 pasos } O(h^2):\; w_{i+1} &= w_i + \tfrac{h}{2}\,[3f_i - f_{i-1}] \\
+  \text{3 pasos } O(h^3):\; w_{i+1} &= w_i + \tfrac{h}{12}\,[23f_i - 16f_{i-1} + 5f_{i-2}] \\
+  \text{4 pasos } O(h^4):\; w_{i+1} &= w_i + \tfrac{h}{24}\,[55f_i - 59f_{i-1} + 37f_{i-2} - 9f_{i-3}]
+\end{align*}
+
+\subhead{Adams-Moulton (Implícitos) y Predictor--Corrector}
+\begin{align*}
+  \text{2 pasos } O(h^3):\; w_{i+1} &= w_i + \tfrac{h}{12}\,[5f_{i+1} + 8f_i - f_{i-1}] \\
+  \text{3 pasos } O(h^4):\; w_{i+1} &= w_i + \tfrac{h}{24}\,[9f_{i+1} + 19f_i - 5f_{i-1} + f_{i-2}]
+\end{align*}
+\textbf{Predictor--Corrector $O(h^4)$:} (1) Predecir $w_{i+1}^{(p)}$ con AB4; (2) Corregir con AM3 usando $f_{i+1} = f(t_{i+1}, w_{i+1}^{(p)})$.
+
+\columnbreak
+
+% =====================================================
+% 5. SISTEMAS DE EDOS Y EDOS DE ORDEN N
+% =====================================================
+\sechead{5. Sistemas de EDOs y EDOs de Orden $n$}
+
+\subhead{Reducción de una EDO de Orden $n$ a un Sistema de 1er Orden}
+Dada $y^{(n)} = F(t, y, y', \dots, y^{(n-1)})$ con $y(a)=\alpha_1,\, y'(a)=\alpha_2,\, \dots,\, y^{(n-1)}(a)=\alpha_n$:
+definir $u_1 = y,\; u_2 = y',\; \dots,\; u_n = y^{(n-1)}$ para obtener $n$ EDOs de 1er orden:
+\[
+  \begin{cases}
+    u_1' = u_2, \quad u_2' = u_3, \quad \dots, \quad u_{n-1}' = u_n \\
+    u_n' = F(t, u_1, u_2, \dots, u_n)
+  \end{cases}
+  \quad \text{con } u_j(a) = \alpha_j \; (j=1,\dots,n)
+\]
+
+\subhead{Forma Vectorial y RK4 para Sistemas ($\mathbf{u}' = \mathbf{f}(t, \mathbf{u})$, $\mathbf{w}_0 = \boldsymbol{\alpha}$)}
+Sea $\mathbf{w}_i = (w_{1,i},\dots,w_{n,i})^T$ y $\mathbf{f} = (f_1,\dots,f_n)^T$. En cada paso se evalúan \textbf{todas} las componentes simultáneamente antes de pasar a la siguiente etapa:
+\begin{align*}
+  \text{Euler:}\; \mathbf{w}_{i+1} &= \mathbf{w}_i + h\,\mathbf{f}(t_i, \mathbf{w}_i) \\
+  \text{RK4:}\; \mathbf{k}_1 &= h\,\mathbf{f}(t_i, \mathbf{w}_i), &
+  \mathbf{k}_2 &= h\,\mathbf{f}\!\left(t_i+\tfrac{h}{2},\, \mathbf{w}_i+\tfrac{1}{2}\mathbf{k}_1\right) \\
+  \mathbf{k}_3 &= h\,\mathbf{f}\!\left(t_i+\tfrac{h}{2},\, \mathbf{w}_i+\tfrac{1}{2}\mathbf{k}_2\right), &
+  \mathbf{k}_4 &= h\,\mathbf{f}(t_i+h,\, \mathbf{w}_i+\mathbf{k}_3)
+\end{align*}
+\[
+  \mathbf{w}_{i+1} = \mathbf{w}_i + \frac{1}{6}(\mathbf{k}_1 + 2\mathbf{k}_2 + 2\mathbf{k}_3 + \mathbf{k}_4)
+\]
+{\fontsize{6.5}{7.5}\selectfont (Para cada ecuación $j=1,\dots,n$: $k_{r,j} = h\,f_j(t_i+c_r h,\, w_{1,i}+\dots,\, w_{n,i}+\dots)$.)}
+
+% =====================================================
+% 6. MINIMOS CUADRADOS DISCRETOS
+% =====================================================
+\sechead{6. Aproximación Discreta por Mínimos Cuadrados}
+Dados $m$ puntos $(x_i, y_i)$ ($i = 1, \dots, m$), se minimiza el error cuadrático $E = \sum_{i=1}^m [y_i - P_n(x_i)]^2$ resolviendo $\frac{\partial E}{\partial a_k} = 0$ ($k = 0, \dots, n$).
+
+\subhead{Aproximación Lineal: $P_1(x) = a_0 + a_1 x$}
+Sistema normal: $m a_0 + (\sum x_i)a_1 = \sum y_i$, $\;(\sum x_i)a_0 + (\sum x_i^2)a_1 = \sum x_i y_i$.
+\[
+  a_0 = \frac{(\sum x_i^2)(\sum y_i) - (\sum x_i)(\sum x_i y_i)}{m\sum x_i^2 - (\sum x_i)^2}, \quad
+  a_1 = \frac{m\sum x_i y_i - (\sum x_i)(\sum y_i)}{m\sum x_i^2 - (\sum x_i)^2}
+\]
+
+\subhead{Aproximación Polinomial de Grado $n$: $P_n(x) = \sum_{j=0}^{n} a_j x^j$}
+Ecuaciones normales: $\displaystyle \sum_{j=0}^{n}\!\left(\sum_{i=1}^{m} x_i^{j+k}\right) a_j = \sum_{i=1}^{m} x_i^k y_i \quad (k = 0, \dots, n)$:
+\[
+  \begin{pmatrix}
+    m & \sum x_i & \sum x_i^2 & \cdots & \sum x_i^n \\
+    \sum x_i & \sum x_i^2 & \sum x_i^3 & \cdots & \sum x_i^{n+1} \\
+    \vdots & \vdots & \vdots & \ddots & \vdots \\
+    \sum x_i^n & \sum x_i^{n+1} & \sum x_i^{n+2} & \cdots & \sum x_i^{2n}
+  \end{pmatrix}
+  \begin{pmatrix} a_0 \\ a_1 \\ \vdots \\ a_n \end{pmatrix}
+  =
+  \begin{pmatrix} \sum y_i \\ \sum x_i y_i \\ \vdots \\ \sum x_i^n y_i \end{pmatrix}
+\]
+
+\subhead{Aproximaciones Exponencial y Potencial (Linealización)}
+\begin{itemize}
+  \setlength{\itemsep}{0.5pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}\setlength{\leftmargin}{11pt}
+  \item \textbf{Exponencial} $y = b\,e^{ax} \implies \ln y = \ln b + a x$: ajuste lineal $z = c + a x$ sobre $(x_i, \ln y_i)$, recuperando $b = e^c$.
+  \item \textbf{Potencial} $y = b\,x^a \implies \ln y = \ln b + a \ln x$: ajuste lineal $z = c + a u$ sobre $(\ln x_i, \ln y_i)$, recuperando $b = e^c$.
+\end{itemize}
+
+% =====================================================
+% 7. MINIMOS CUADRADOS CONTINUOS Y COMBINACION LINEAL
+% =====================================================
+\sechead{7. Mínimos Cuadrados Continuos y Combinación Lineal}
+
+\subhead{Aproximación Polinomial de Funciones ($f \in C[a,b]$)}
+Minimizar $E(a_0,\dots,a_n) = \int_a^b [f(x) - P_n(x)]^2\,dx$ con $P_n(x) = \sum_{i=0}^n a_i x^i$:
+\[
+  \sum_{i=0}^{n} a_i \int_a^b x^{i+j}\,dx = \int_a^b f(x)\,x^j\,dx \qquad (j = 0, 1, \dots, n)
+\]
+donde $\displaystyle \int_a^b x^{k}\,dx = \frac{b^{k+1} - a^{k+1}}{k+1}$. En $[0,1]$, la matriz de coeficientes es la \textbf{matriz de Hilbert} $H_{j,i} = \frac{1}{i+j+1}$ (mal condicionada para $n$ grande).
+
+\subhead{Combinación Lineal de Funciones L.I. (Mínimos Cuadrados General)}
+Dadas $z_0(x), z_1(x), \dots, z_n(x)$ linealmente independientes y $m$ puntos $(x_i, y_i)$, sea $z_{j,i} = z_j(x_i)$ y $g(x) = \sum_{j=0}^{n} a_j z_j(x)$. Minimizar $E = \sum_{i=1}^{m}\left[y_i - \sum_{j=0}^{n} a_j z_{j,i}\right]^2$:
+\[
+  \sum_{j=0}^{n} a_j \sum_{i=1}^{m} z_{k,i}\,z_{j,i} = \sum_{i=1}^{m} z_{k,i}\,y_i \qquad (k = 0, 1, \dots, n)
+\]
+\textbf{Forma Matricial (Ecuaciones Normales):} $\;Z^T Z\,A = Z^T Y$, con:
+\[
+  Z = \begin{pmatrix}
+    z_{0,1} & z_{1,1} & \cdots & z_{n,1} \\
+    z_{0,2} & z_{1,2} & \cdots & z_{n,2} \\
+    \vdots  & \vdots  & \ddots & \vdots  \\
+    z_{0,m} & z_{1,m} & \cdots & z_{n,m}
+  \end{pmatrix},\quad
+  A = \begin{pmatrix} a_0 \\ \vdots \\ a_n \end{pmatrix},\quad
+  Y = \begin{pmatrix} y_1 \\ \vdots \\ y_m \end{pmatrix}
+\]
+{\fontsize{6.5}{7.5}\selectfont ($Z \in \mathbb{R}^{m \times (n+1)}$; si $z_j(x)=x^j$ se recupera el ajuste polinomial.)}
+
+\end{multicols}
+\end{document}

@@ -99,6 +99,27 @@ DESCRIPCION_GRUPOS = {
             ("EDOs de Orden n (Sistemas)", "Orden superior · Reduce $y^{(n)} = F(t, y, y', \\dots, y^{(n-1)})$ a un sistema de $n$ EDOs de 1er orden resuelto vectorialmente."),
         ],
     },
+    "Aproximación de Funciones": {
+        "icono": "📈",
+        "proposito": (
+            "Ajustar modelos sencillos (rectas, polinomios, leyes exponenciales/potenciales o combinaciones lineales "
+            "de funciones base) a datos discretos $(x_i, y_i)$ o a una función continua $f \\in C[a, b]$ minimizando el error cuadrático."
+        ),
+        "abordaje": (
+            "Para datos discretos con tendencia recta usa **Aproximación Lineal**; si presentan curvatura, emplea "
+            "**Aproximación Polinomial** de grado $n < m$. Para relaciones $y = b e^{ax}$ o $y = b x^a$ aplica "
+            "**Linealización** con $\\ln$. Si conoces $f(x)$ en todo $[a, b]$, usa **Aproximación Continua** "
+            "(cuidado con la matriz de Hilbert en $[0, 1]$), y para modelos con funciones base arbitrarias resuelve "
+            "$Z^T Z A = Z^T Y$ mediante **Combinación Lineal**."
+        ),
+        "metodos": [
+            ("Aproximación Lineal", "Discreta · Ajusta $P_1(x) = a_0 + a_1 x$ mediante el sistema normal $2 \\times 2$ y regla de Cramer."),
+            ("Aproximación Polinomial", "Discreta · Ajusta $P_n(x) = \\sum_{j=0}^n a_j x^j$ resolviendo el sistema normal $(n+1)\\times(n+1)$."),
+            ("Exponencial y Potencial", "Linealización · Transforma $y = b e^{ax}$ y $y = b x^a$ con $\\ln$ para aplicar mínimos cuadrados lineales."),
+            ("Aproximación Continua", "Continua · Minimiza $\\int_a^b [f(x) - P_n(x)]^2\\,dx$ con integrales exactas de momentos (matriz de Hilbert en $[0,1]$)."),
+            ("Combinación Lineal (ZᵀZ·A = ZᵀY)", "General · Ajusta $g(x) = \\sum_{j=0}^n a_j z_j(x)$ para cualquier base de funciones linealmente independientes."),
+        ],
+    },
     "Sistemas de Ecuaciones": {
         "icono": "🔢",
         "proposito": (
@@ -142,6 +163,7 @@ def pagina_inicio():
         ("Interpolación", "Interpolacion", False),
         ("Derivación e Integración", "Derivacion e integracion", False),
         ("Ecuaciones Diferenciales Ordinarias", "Ecuaciones Diferenciales Ordinarias", False),
+        ("Aproximación de Funciones", "Aproximación de Funciones", False),
         ("Sistemas de Ecuaciones", "Sistemas de Ecuaciones", False),
     ]
 
@@ -209,6 +231,13 @@ paginas = {
         st.Page('edos/adams_bashforth.py', title='Adams-Bashforth', icon='📐'),
         st.Page('edos/adams_moulton.py', title='Adams-Moulton', icon='📐'),
         st.Page('edos/orden_n.py', title='EDOs de Orden n (Sistemas)', icon='📐'),
+    ],
+    "Aproximación de Funciones": [
+        st.Page('aproximaciones/lineal.py', title='Aproximación Lineal', icon='📈'),
+        st.Page('aproximaciones/polinomial.py', title='Aproximación Polinomial', icon='📈'),
+        st.Page('aproximaciones/exponencial_potencial.py', title='Exponencial y Potencial', icon='📈'),
+        st.Page('aproximaciones/continua.py', title='Aproximación Continua', icon='📈'),
+        st.Page('aproximaciones/combinacion_lineal.py', title='Combinación Lineal (ZᵀZ·A = ZᵀY)', icon='📈'),
     ],
     "Sistemas de Ecuaciones": [
         st.Page(metodo_gauss, title="Eliminación de Gauss", icon="🔢"),

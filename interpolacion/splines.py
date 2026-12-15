@@ -185,7 +185,7 @@ st.caption("Edita las celdas, usa los botones para agregar o quitar puntos (mín
 tabla_editada = st.data_editor(
     st.session_state.splines_df,
     num_rows="dynamic",
-    use_container_width=True,
+    width="stretch",
     column_config={
         "x": st.column_config.NumberColumn("x", format="%.6g", required=False),
         "y": st.column_config.NumberColumn("y = f(x)", format="%.6g", required=False),
@@ -196,7 +196,7 @@ tabla_editada = st.data_editor(
 df_actual = tabla_editada.dropna(how="all").reset_index(drop=True)
 col_add, col_del, col_count = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
 with col_add:
-    if st.button("➕ Agregar punto", key="splines_add", use_container_width=True):
+    if st.button("➕ Agregar punto", key="splines_add", width="stretch"):
         nuevo_x = float(df_actual["x"].dropna().iloc[-1]) + 1.0 if not df_actual["x"].dropna().empty else 0.0
         st.session_state.splines_df = pd.concat(
             [df_actual, pd.DataFrame({"x": [nuevo_x], "y": [0.0]})],
@@ -205,7 +205,7 @@ with col_add:
         st.session_state.splines_ver += 1
         st.rerun()
 with col_del:
-    if st.button("➖ Quitar último punto", key="splines_del", disabled=(len(df_actual) <= 2), use_container_width=True):
+    if st.button("➖ Quitar último punto", key="splines_del", disabled=(len(df_actual) <= 2), width="stretch"):
         st.session_state.splines_df = df_actual.iloc[:-1].copy()
         st.session_state.splines_ver += 1
         st.rerun()
@@ -238,7 +238,7 @@ if tipo_frontera.startswith("Sujeto"):
     with c_dyn:
         dyn = st.number_input("Derivada en el extremo final $S'(x_n)$", value=0.0, key="splines_dyn")
 
-calcular = st.button("🚀 Calcular Spline Cúbico", type="primary", use_container_width=True, key="splines_calc")
+calcular = st.button("🚀 Calcular Spline Cúbico", type="primary", width="stretch", key="splines_calc")
 
 if calcular:
     try:
@@ -279,13 +279,13 @@ if calcular:
         col_tabla, col_grafica = st.columns([0.85, 1.15], vertical_alignment="top")
         with col_tabla:
             st.subheader("Coeficientes por tramo")
-            st.dataframe(df_tramos, use_container_width=True)
+            st.dataframe(df_tramos, width="stretch")
 
             with st.expander("🧩 Ver ecuaciones Sⱼ(x) por tramo", expanded=True):
                 for idx, tr in enumerate(tramos):
                     st.latex(_formatear_tramo_latex(idx, tr))
 
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular el spline cúbico: {error_msg}")

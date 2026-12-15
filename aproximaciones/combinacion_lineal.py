@@ -50,7 +50,7 @@ with c_pre:
         key="aprox_comblin_plantilla",
     )
 with c_btn:
-    if st.button("📋 Aplicar plantilla", use_container_width=True, key="aprox_comblin_aplicar"):
+    if st.button("📋 Aplicar plantilla", width="stretch", key="aprox_comblin_aplicar"):
         datos_p = PLANTILLAS[plantilla_sel]
         st.session_state["aprox_comblin_base"] = datos_p["base"]
         st.session_state["aprox_comblin_df"] = pd.DataFrame(
@@ -90,7 +90,7 @@ with col_opt:
 calcular = st.button(
     "🚀 Resolver ZᵀZ·A = ZᵀY",
     type="primary",
-    use_container_width=True,
+    width="stretch",
     key="aprox_comblin_calc",
 )
 
@@ -133,13 +133,13 @@ if calcular:
             x_eval=x_eval,
             y_eval=y_eval,
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         with st.expander("📐 Ver matriz de diseño Z (m × (n + 1))"):
-            st.dataframe(res["df_Z"], use_container_width=True)
+            st.dataframe(res["df_Z"], width="stretch")
 
         with st.expander("🧮 Ver sistema normal ZᵀZ·A = ZᵀY y coeficientes A", expanded=True):
-            st.dataframe(res["df_normal"], use_container_width=True)
+            st.dataframe(res["df_normal"], width="stretch")
             df_coef = pd.DataFrame(
                 {
                     "Coeficiente": [f"a_{j}" for j in range(res["num_funciones"])],
@@ -147,9 +147,9 @@ if calcular:
                     "Valor": res["coeficientes"],
                 }
             )
-            st.dataframe(df_coef, use_container_width=True, hide_index=True)
+            st.dataframe(df_coef, width="stretch", hide_index=True)
 
         st.subheader("Tabla de valores ajustados y residuos")
-        st.dataframe(res["df_tabla"], use_container_width=True, hide_index=True)
+        st.dataframe(res["df_tabla"], width="stretch", hide_index=True)
     except Exception as exc:
         st.error(f"Error al calcular la combinación lineal: {exc}")

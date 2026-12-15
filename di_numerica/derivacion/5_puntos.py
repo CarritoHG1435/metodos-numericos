@@ -399,7 +399,7 @@ if modo == "Desde función f(x), punto x* y paso h":
         key="deriv5_tangentes",
     )
 
-    calcular = st.button("🚀 Calcular Derivada (5 Puntos)", type="primary", use_container_width=True, key="deriv5_calc_fn")
+    calcular = st.button("🚀 Calcular Derivada (5 Puntos)", type="primary", width="stretch", key="deriv5_calc_fn")
 
     if calcular:
         try:
@@ -435,7 +435,7 @@ else:
     tabla_editada = st.data_editor(
         st.session_state.deriv5_df,
         num_rows="dynamic",
-        use_container_width=True,
+        width="stretch",
         column_config={
             "x": st.column_config.NumberColumn("xᵢ", format="%.6g", required=False),
             "y": st.column_config.NumberColumn("f(xᵢ)", format="%.6g", required=False),
@@ -446,7 +446,7 @@ else:
 
     col_add, col_del, col_count = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
     with col_add:
-        if st.button("➕ Agregar punto", key="deriv5_add", use_container_width=True):
+        if st.button("➕ Agregar punto", key="deriv5_add", width="stretch"):
             xs_validos = df_actual["x"].dropna().tolist()
             if len(xs_validos) >= 2:
                 paso = float(xs_validos[-1]) - float(xs_validos[-2])
@@ -462,14 +462,14 @@ else:
             st.session_state.deriv5_ver += 1
             st.rerun()
     with col_del:
-        if st.button("➖ Quitar último punto", key="deriv5_del", disabled=(len(df_actual) <= 5), use_container_width=True):
+        if st.button("➖ Quitar último punto", key="deriv5_del", disabled=(len(df_actual) <= 5), width="stretch"):
             st.session_state.deriv5_df = df_actual.iloc[:-1].copy()
             st.session_state.deriv5_ver += 1
             st.rerun()
     with col_count:
         st.caption(f"Puntos actuales: **{len(df_actual)}** (mínimo 5)")
 
-    calcular = st.button("🚀 Calcular Derivadas de la Tabla (5 Puntos)", type="primary", use_container_width=True, key="deriv5_calc_tab")
+    calcular = st.button("🚀 Calcular Derivadas de la Tabla (5 Puntos)", type="primary", width="stretch", key="deriv5_calc_tab")
 
     if calcular:
         try:
@@ -517,7 +517,7 @@ if calcular:
                     "f(x)": res["nodos_y"],
                     "Evaluado": ["★" if i == res["indice_objetivo"] else "" for i in range(5)],
                 })
-                st.dataframe(df_nodos, use_container_width=True, hide_index=True)
+                st.dataframe(df_nodos, width="stretch", hide_index=True)
 
                 with st.expander("🧩 Polinomio de Lagrange P₄(x) y su derivada", expanded=True):
                     pol_clean = _redondear_expr(res["polinomio"])
@@ -530,13 +530,13 @@ if calcular:
                     )
 
             with col_grafica:
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
         else:
             st.success(f"Paso constante detectado: **$h = {detalles[0]['h']:g}$** · {len(detalles)} nodos procesados.")
             col_tabla, col_grafica = st.columns([0.85, 1.15], vertical_alignment="top")
             with col_tabla:
                 st.subheader("Derivadas aproximadas")
-                st.dataframe(df_tabla, use_container_width=True, hide_index=True)
+                st.dataframe(df_tabla, width="stretch", hide_index=True)
 
                 with st.expander("🧩 Polinomios de Lagrange P₄(x) usados por nodo"):
                     for i, det in enumerate(detalles):
@@ -545,6 +545,6 @@ if calcular:
                         st.latex(f"P_4(x) = {sp.latex(pol_clean)} \\implies P_4'({det['x0']:g}) = {det['derivada']:.6f}")
 
             with col_grafica:
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular la derivada de 5 puntos: {error_msg}")

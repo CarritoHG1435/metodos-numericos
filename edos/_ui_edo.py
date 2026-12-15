@@ -113,7 +113,7 @@ def renderizar_edo_paso_fijo(
         with c_opt2:
             mostrar_ref = st.checkbox("Mostrar curva exacta / referencia", value=True)
 
-        calcular = st.form_submit_button(f"🚀 Calcular ({nombre_corto})", use_container_width=True)
+        calcular = st.form_submit_button(f"🚀 Calcular ({nombre_corto})", width="stretch")
 
         if calcular:
             try:
@@ -188,8 +188,8 @@ def renderizar_edo_paso_fijo(
             st.latex(formula_latex_fn(res))
 
             st.subheader("Tabla de iteraciones paso a paso")
-            st.dataframe(df_tabla, use_container_width=True, hide_index=True)
+            st.dataframe(df_tabla, width="stretch", hide_index=True)
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         else:
             st.error(f"Error al calcular {nombre_corto}: {error_msg}")

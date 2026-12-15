@@ -193,7 +193,7 @@ with st.form("form_richardson"):
     with col3:
         n = int(st.number_input("Niveles de extrapolación (n)", value=4, min_value=2, max_value=10, step=1))
 
-    calcular = st.form_submit_button("🚀 Calcular con Richardson", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular con Richardson", width="stretch")
 
     if calcular:
         try:
@@ -238,8 +238,8 @@ if calcular:
         )
 
         st.subheader("Matriz de Extrapolación de Richardson $N_{i, j}$")
-        st.dataframe(df_matriz, use_container_width=True, hide_index=True)
+        st.dataframe(df_matriz, width="stretch", hide_index=True)
 
-        st.plotly_chart(fig_tan, use_container_width=True)
+        st.plotly_chart(fig_tan, width="stretch")
     else:
         st.error(f"Error al calcular la Extrapolación de Richardson: {error_msg}")

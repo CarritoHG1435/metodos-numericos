@@ -57,7 +57,7 @@ with c_res:
 calcular = st.button(
     "🚀 Calcular polinomio de ajuste",
     type="primary",
-    use_container_width=True,
+    width="stretch",
     key="aprox_pol_calc",
 )
 
@@ -89,7 +89,7 @@ if calcular:
             st.success(f"Evaluación en $x^* = {x_eval:g}$: **$P_{{{grado}}}({x_eval:g}) = {y_eval:.6f}$**")
 
         with st.expander(f"🧮 Ver sistema normal ({grado + 1} × {grado + 1}) y coeficientes"):
-            st.dataframe(res["df_sistema"], use_container_width=True)
+            st.dataframe(res["df_sistema"], width="stretch")
             df_coef = pd.DataFrame(
                 {
                     "Coeficiente": [f"a_{j}" for j in range(grado + 1)],
@@ -97,7 +97,7 @@ if calcular:
                     "Valor": res["coeficientes"],
                 }
             )
-            st.dataframe(df_coef, use_container_width=True, hide_index=True)
+            st.dataframe(df_coef, width="stretch", hide_index=True)
 
         fig = crear_grafica_ajuste_discreto(
             xs,
@@ -109,9 +109,9 @@ if calcular:
             x_eval=x_eval,
             y_eval=y_eval,
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.subheader("Tabla de valores ajustados y residuos")
-        st.dataframe(res["df_tabla"], use_container_width=True, hide_index=True)
+        st.dataframe(res["df_tabla"], width="stretch", hide_index=True)
     except Exception as exc:
         st.error(f"Error al calcular la aproximación polinomial: {exc}")

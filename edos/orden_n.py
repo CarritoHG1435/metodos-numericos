@@ -111,7 +111,7 @@ with st.form("form_orden_n"):
             value=True,
         )
 
-    calcular = st.form_submit_button("🚀 Resolver Sistema / Orden n", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Resolver Sistema / Orden n", width="stretch")
 
     if calcular:
         try:
@@ -167,10 +167,10 @@ if calcular:
         st.latex(_sistema_latex(res["orden"], expr_F))
 
         st.subheader("Tabla de estados paso a paso")
-        st.dataframe(df_tabla, use_container_width=True, hide_index=True)
+        st.dataframe(df_tabla, width="stretch", hide_index=True)
 
-        st.plotly_chart(fig_tiempo, use_container_width=True)
+        st.plotly_chart(fig_tiempo, width="stretch")
         if fig_fase is not None:
-            st.plotly_chart(fig_fase, use_container_width=True)
+            st.plotly_chart(fig_fase, width="stretch")
     else:
         st.error(f"Error al resolver EDO de orden {orden}: {error_msg}")

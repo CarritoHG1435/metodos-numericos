@@ -179,7 +179,7 @@ st.caption("Edita las celdas, usa los botones para agregar o quitar puntos, o se
 tabla_editada = st.data_editor(
     st.session_state.neville_df,
     num_rows="dynamic",
-    use_container_width=True,
+    width="stretch",
     column_config={
         "x": st.column_config.NumberColumn("x", format="%.6g", required=False),
         "y": st.column_config.NumberColumn("y = f(x)", format="%.6g", required=False),
@@ -190,7 +190,7 @@ tabla_editada = st.data_editor(
 df_actual = tabla_editada.dropna(how="all").reset_index(drop=True)
 col_add, col_del, col_count = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
 with col_add:
-    if st.button("➕ Agregar punto", key="neville_add", use_container_width=True):
+    if st.button("➕ Agregar punto", key="neville_add", width="stretch"):
         nuevo_x = float(df_actual["x"].dropna().iloc[-1]) + 0.2 if not df_actual["x"].dropna().empty else 0.0
         st.session_state.neville_df = pd.concat(
             [df_actual, pd.DataFrame({"x": [nuevo_x], "y": [0.0]})],
@@ -199,7 +199,7 @@ with col_add:
         st.session_state.neville_ver += 1
         st.rerun()
 with col_del:
-    if st.button("➖ Quitar último punto", key="neville_del", disabled=(len(df_actual) <= 1), use_container_width=True):
+    if st.button("➖ Quitar último punto", key="neville_del", disabled=(len(df_actual) <= 1), width="stretch"):
         st.session_state.neville_df = df_actual.iloc[:-1].copy()
         st.session_state.neville_ver += 1
         st.rerun()
@@ -221,7 +221,7 @@ with col_opt:
         key="neville_subpols",
     )
 
-calcular = st.button("🚀 Calcular Polinomio de Neville", type="primary", use_container_width=True, key="neville_calc")
+calcular = st.button("🚀 Calcular Polinomio de Neville", type="primary", width="stretch", key="neville_calc")
 
 if calcular:
     try:
@@ -272,9 +272,9 @@ if calcular:
         with col_tabla:
             titulo_tabla = f"Matriz de Neville evaluada en x* = {x_eval:g}" if x_eval is not None else "Matriz simbólica de Neville Nᵢ,ⱼ(x)"
             st.markdown(f"**{titulo_tabla}**")
-            st.dataframe(df_tabla, use_container_width=True)
+            st.dataframe(df_tabla, width="stretch")
 
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular el polinomio de Neville: {error_msg}")

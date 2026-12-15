@@ -79,7 +79,7 @@ with st.form("form_muller"):
     with col5:
         max_iter = st.number_input("Máx. iteraciones", value=iter_default, min_value=1, step=10)
 
-    calcular = st.form_submit_button("🚀 Calcular Raíz", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular Raíz", width="stretch")
 
     if calcular:
         try:
@@ -155,8 +155,8 @@ if calcular:
             st.info(f"La raíz encontrada es compleja: **{_formatear_valor(resul)}** (la gráfica muestra la parte real).")
         col_tabla, col_grafica = st.columns([0.8, 1.2], vertical_alignment='center')
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         with col_tabla:
-            st.dataframe(df_display, use_container_width=True)
+            st.dataframe(df_display, width="stretch")
     else:
         st.error(f"Error al calcular la raíz: {error_msg}")

@@ -167,7 +167,7 @@ with st.expander("📋 Tabla de nodos y pesos de Gauss-Legendre (obtenidos apart
         "Los nodos tᵢ (raíces del polinomio de Legendre Pₙ(t)) y los pesos cᵢ se obtienen aparte "
         "y se emplean directamente en la fórmula de cuadratura."
     )
-    st.dataframe(df_tabla_referencia_pesos(), use_container_width=True, hide_index=True)
+    st.dataframe(df_tabla_referencia_pesos(), width="stretch", hide_index=True)
 
 valido = False
 error_msg = None
@@ -192,7 +192,7 @@ with st.form("form_cuadratura_gaussiana"):
     with col3:
         n = st.selectbox("Grado / número de puntos (n)", [2, 3, 4, 5], index=1)
 
-    calcular = st.form_submit_button("🚀 Calcular Integral (Cuadratura Gaussiana)", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular Integral (Cuadratura Gaussiana)", width="stretch")
 
     if calcular:
         try:
@@ -238,8 +238,8 @@ if calcular:
             "Aporte ((b−a)/2)·cᵢ·f(xᵢ)",
         ]:
             df_ev_fmt[col_num] = df_ev_fmt[col_num].map(lambda v: f"{v:.8f}")
-        st.dataframe(df_ev_fmt, use_container_width=True, hide_index=True)
+        st.dataframe(df_ev_fmt, width="stretch", hide_index=True)
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular la Cuadratura Gaussiana: {error_msg}")

@@ -45,7 +45,7 @@ with col_opt:
 calcular = st.button(
     "🚀 Calcular aproximación lineal",
     type="primary",
-    use_container_width=True,
+    width="stretch",
     key="aprox_lineal_calc",
 )
 
@@ -94,9 +94,9 @@ if calcular:
             x_eval=x_eval,
             y_eval=y_eval,
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.subheader("Tabla de sumatorias y residuos")
-        st.dataframe(res["df_tabla"], use_container_width=True, hide_index=True)
+        st.dataframe(res["df_tabla"], width="stretch", hide_index=True)
     except Exception as exc:
         st.error(f"Error al calcular la aproximación lineal: {exc}")

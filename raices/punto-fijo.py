@@ -52,7 +52,7 @@ with st.form("form_fijo"):
     with col5:
         max_iter = st.number_input("Máx. iteraciones", value=iter_default, min_value=1, step=10)
 
-    calcular = st.form_submit_button("🚀 Calcular Raíz", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular Raíz", width="stretch")
 
     if calcular:
         try:
@@ -112,6 +112,7 @@ with st.form("form_fijo"):
                 ])
 
             configurar_animacion(fig_f, trazas_f)
+            configurar_animacion(fig_g, trazas_g)
 
             # Agregar caja [a, b] y recta y = x después de configurar_animacion
             # para que los frames (índices 1..N) no sobrescriban estas trazas fijas.
@@ -131,14 +132,14 @@ if calcular:
     if valido:
         col_tabla, col_g, col_f = st.columns([0.8, 1.1, 1.1], vertical_alignment="center")
         with col_tabla:
-            st.dataframe(df, use_container_width=True)
+            st.dataframe(df, width="stretch")
         with col_g:
             st.caption("Gráfica de $g(x)$ y recta $y = x$")
-            st.plotly_chart(fig_g, use_container_width=True)
+            st.plotly_chart(fig_g, width="stretch")
         with col_f:
             st.caption("Gráfica de $f(x)$")
-            st.plotly_chart(fig_f, use_container_width=True)
+            st.plotly_chart(fig_f, width="stretch")
     else:
         st.error(f"No es válido: {mensaje}")
         if fig_g is not None:
-            st.plotly_chart(fig_g, use_container_width=True)
+            st.plotly_chart(fig_g, width="stretch")

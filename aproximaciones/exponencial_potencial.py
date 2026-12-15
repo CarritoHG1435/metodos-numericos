@@ -65,7 +65,7 @@ with col_opt:
 calcular = st.button(
     "🚀 Calcular ajuste por linealización",
     type="primary",
-    use_container_width=True,
+    width="stretch",
     key="aprox_exp_pot_calc",
 )
 
@@ -152,11 +152,11 @@ if calcular:
 
         col_g1, col_g2 = st.columns(2)
         with col_g1:
-            st.plotly_chart(fig_orig, use_container_width=True)
+            st.plotly_chart(fig_orig, width="stretch")
         with col_g2:
-            st.plotly_chart(fig_lin, use_container_width=True)
+            st.plotly_chart(fig_lin, width="stretch")
 
         st.subheader("Tabla de transformación, ajuste y residuos")
-        st.dataframe(res["df_tabla"], use_container_width=True, hide_index=True)
+        st.dataframe(res["df_tabla"], width="stretch", hide_index=True)
     except Exception as exc:
         st.error(f"Error al calcular la aproximación: {exc}")

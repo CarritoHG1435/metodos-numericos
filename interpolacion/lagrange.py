@@ -158,7 +158,7 @@ st.caption("Edita las celdas, usa los botones para agregar o quitar puntos, o se
 tabla_editada = st.data_editor(
     st.session_state.lagrange_df,
     num_rows="dynamic",
-    use_container_width=True,
+    width="stretch",
     column_config={
         "x": st.column_config.NumberColumn("x", format="%.6g", required=False),
         "y": st.column_config.NumberColumn("y = f(x)", format="%.6g", required=False),
@@ -169,7 +169,7 @@ tabla_editada = st.data_editor(
 df_actual = tabla_editada.dropna(how="all").reset_index(drop=True)
 col_add, col_del, col_count = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
 with col_add:
-    if st.button("➕ Agregar punto", key="lagrange_add", use_container_width=True):
+    if st.button("➕ Agregar punto", key="lagrange_add", width="stretch"):
         nuevo_x = float(df_actual["x"].dropna().iloc[-1]) + 1.0 if not df_actual["x"].dropna().empty else 0.0
         st.session_state.lagrange_df = pd.concat(
             [df_actual, pd.DataFrame({"x": [nuevo_x], "y": [0.0]})],
@@ -178,7 +178,7 @@ with col_add:
         st.session_state.lagrange_ver += 1
         st.rerun()
 with col_del:
-    if st.button("➖ Quitar último punto", key="lagrange_del", disabled=(len(df_actual) <= 1), use_container_width=True):
+    if st.button("➖ Quitar último punto", key="lagrange_del", disabled=(len(df_actual) <= 1), width="stretch"):
         st.session_state.lagrange_df = df_actual.iloc[:-1].copy()
         st.session_state.lagrange_ver += 1
         st.rerun()
@@ -200,7 +200,7 @@ with col_opt:
         key="lagrange_bases",
     )
 
-calcular = st.button("🚀 Calcular Polinomio", type="primary", use_container_width=True, key="lagrange_calc")
+calcular = st.button("🚀 Calcular Polinomio", type="primary", width="stretch", key="lagrange_calc")
 
 if calcular:
     try:
@@ -249,7 +249,7 @@ if calcular:
         col_info, col_grafica = st.columns([0.75, 1.25], vertical_alignment="top")
         with col_info:
             st.markdown("**Puntos ingresados**")
-            st.dataframe(pd.DataFrame({"x": xs, "y": ys}), use_container_width=True)
+            st.dataframe(pd.DataFrame({"x": xs, "y": ys}), width="stretch")
 
             with st.expander("🧩 Ver polinomios base Lₙ,ᵢ(x)"):
                 grado = len(xs) - 1
@@ -257,6 +257,6 @@ if calcular:
                     st.latex(f"L_{{{grado}, {i}}}(x) = {sp.latex(li)}")
 
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular el polinomio de Lagrange: {error_msg}")

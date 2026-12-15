@@ -30,7 +30,7 @@ with st.form("form_biseccion"):
     with col4:
         max_iter = st.number_input("Máx. iteraciones", value=iter_default, min_value=1, step=10)
 
-    calcular = st.form_submit_button("🚀 Calcular Raíz", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular Raíz", width="stretch")
     valido = False
     error_msg = None
     if calcular:
@@ -78,8 +78,8 @@ if calcular:
     if valido:
         col_tabla, col_grafica = st.columns([0.6, 1.4], vertical_alignment='center')
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         with col_tabla:
-            st.dataframe(df, use_container_width=True)
+            st.dataframe(df, width="stretch")
     else:
         st.error(f"Error al calcular la raíz: {error_msg}")

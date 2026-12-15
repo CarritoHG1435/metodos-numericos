@@ -197,7 +197,7 @@ if modo == "Desde función f(x) y nodos xᵢ":
     tabla_nodos = st.data_editor(
         st.session_state.hermite_nodos_df,
         num_rows="dynamic",
-        use_container_width=True,
+        width="stretch",
         column_config={"x": st.column_config.NumberColumn("xᵢ", format="%.6g", required=False)},
         key=f"editor_hermite_nodos_{st.session_state.hermite_nodos_ver}",
     )
@@ -205,7 +205,7 @@ if modo == "Desde función f(x) y nodos xᵢ":
 
     col_add, col_del, col_count = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
     with col_add:
-        if st.button("➕ Agregar nodo", key="hermite_add_nodo", use_container_width=True):
+        if st.button("➕ Agregar nodo", key="hermite_add_nodo", width="stretch"):
             nuevo_x = float(df_actual["x"].dropna().iloc[-1]) + 0.3 if not df_actual["x"].dropna().empty else 0.0
             st.session_state.hermite_nodos_df = pd.concat(
                 [df_actual, pd.DataFrame({"x": [nuevo_x]})],
@@ -214,7 +214,7 @@ if modo == "Desde función f(x) y nodos xᵢ":
             st.session_state.hermite_nodos_ver += 1
             st.rerun()
     with col_del:
-        if st.button("➖ Quitar último nodo", key="hermite_del_nodo", disabled=(len(df_actual) <= 1), use_container_width=True):
+        if st.button("➖ Quitar último nodo", key="hermite_del_nodo", disabled=(len(df_actual) <= 1), width="stretch"):
             st.session_state.hermite_nodos_df = df_actual.iloc[:-1].copy()
             st.session_state.hermite_nodos_ver += 1
             st.rerun()
@@ -227,7 +227,7 @@ else:
     tabla_pts = st.data_editor(
         st.session_state.hermite_tabla_df,
         num_rows="dynamic",
-        use_container_width=True,
+        width="stretch",
         column_config={
             "x": st.column_config.NumberColumn("xᵢ", format="%.6g", required=False),
             "y": st.column_config.NumberColumn("f(xᵢ)", format="%.6g", required=False),
@@ -239,7 +239,7 @@ else:
 
     col_add, col_del, col_count = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
     with col_add:
-        if st.button("➕ Agregar punto", key="hermite_add_pt", use_container_width=True):
+        if st.button("➕ Agregar punto", key="hermite_add_pt", width="stretch"):
             nuevo_x = float(df_actual["x"].dropna().iloc[-1]) + 1.0 if not df_actual["x"].dropna().empty else 0.0
             st.session_state.hermite_tabla_df = pd.concat(
                 [df_actual, pd.DataFrame({"x": [nuevo_x], "y": [0.0], "dy": [0.0]})],
@@ -248,7 +248,7 @@ else:
             st.session_state.hermite_tabla_ver += 1
             st.rerun()
     with col_del:
-        if st.button("➖ Quitar último punto", key="hermite_del_pt", disabled=(len(df_actual) <= 1), use_container_width=True):
+        if st.button("➖ Quitar último punto", key="hermite_del_pt", disabled=(len(df_actual) <= 1), width="stretch"):
             st.session_state.hermite_tabla_df = df_actual.iloc[:-1].copy()
             st.session_state.hermite_tabla_ver += 1
             st.rerun()
@@ -270,7 +270,7 @@ with col_opt:
         key="hermite_tangentes",
     )
 
-calcular = st.button("🚀 Calcular Polinomio de Hermite", type="primary", use_container_width=True, key="hermite_calc")
+calcular = st.button("🚀 Calcular Polinomio de Hermite", type="primary", width="stretch", key="hermite_calc")
 
 if calcular:
     try:
@@ -347,7 +347,7 @@ if calcular:
         col_info, col_grafica = st.columns([0.8, 1.2], vertical_alignment="top")
         with col_info:
             st.markdown("**Datos en los nodos**")
-            st.dataframe(pd.DataFrame({"xᵢ": xs, "f(xᵢ)": ys, "f'(xᵢ)": dys}), use_container_width=True)
+            st.dataframe(pd.DataFrame({"xᵢ": xs, "f(xᵢ)": ys, "f'(xᵢ)": dys}), width="stretch")
 
             with st.expander("🧩 Ver polinomios base Hₙ,ⱼ(x) y Ĥₙ,ⱼ(x)"):
                 n_idx = len(xs) - 1
@@ -355,6 +355,6 @@ if calcular:
                     st.latex(f"H_{{{n_idx}, {j}}}(x) = {sp.latex(hj)}, \\qquad \\hat{{H}}_{{{n_idx}, {j}}}(x) = {sp.latex(hcj)}")
 
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular el polinomio de Hermite: {error_msg}")

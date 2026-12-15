@@ -27,7 +27,7 @@ def editor_puntos_xy(clave_prefijo: str, xs_default: list, ys_default: list, min
     tabla_editada = st.data_editor(
         st.session_state[df_key],
         num_rows="dynamic",
-        use_container_width=True,
+        width="stretch",
         column_config={
             "x": st.column_config.NumberColumn("xᵢ", format="%.6g", required=False),
             "y": st.column_config.NumberColumn("yᵢ", format="%.6g", required=False),
@@ -38,7 +38,7 @@ def editor_puntos_xy(clave_prefijo: str, xs_default: list, ys_default: list, min
     df_actual = tabla_editada.dropna(how="all").reset_index(drop=True)
     c_add, c_del, c_cnt = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
     with c_add:
-        if st.button("➕ Agregar punto", key=f"{clave_prefijo}_add", use_container_width=True):
+        if st.button("➕ Agregar punto", key=f"{clave_prefijo}_add", width="stretch"):
             nuevo_x = float(df_actual["x"].dropna().iloc[-1]) + 1.0 if not df_actual["x"].dropna().empty else 1.0
             st.session_state[df_key] = pd.concat(
                 [df_actual, pd.DataFrame({"x": [nuevo_x], "y": [1.0]})],
@@ -51,7 +51,7 @@ def editor_puntos_xy(clave_prefijo: str, xs_default: list, ys_default: list, min
             "➖ Quitar último punto",
             key=f"{clave_prefijo}_del",
             disabled=(len(df_actual) <= min_puntos),
-            use_container_width=True,
+            width="stretch",
         ):
             st.session_state[df_key] = df_actual.iloc[:-1].copy()
             st.session_state[ver_key] += 1

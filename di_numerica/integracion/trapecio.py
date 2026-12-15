@@ -231,7 +231,7 @@ if modo == "Desde función f(x) e intervalo [a, b]":
         else:
             n = int(st.number_input("Subintervalos (n ≥ 1)", value=6, min_value=1, step=1, key="trap_n_comp"))
 
-    calcular = st.button("🚀 Calcular Integral (Trapecio)", type="primary", use_container_width=True, key="trap_calc_fn")
+    calcular = st.button("🚀 Calcular Integral (Trapecio)", type="primary", width="stretch", key="trap_calc_fn")
 
     if calcular:
         try:
@@ -253,7 +253,7 @@ else:
     tabla_editada = st.data_editor(
         st.session_state.trapecio_df,
         num_rows="dynamic",
-        use_container_width=True,
+        width="stretch",
         column_config={
             "x": st.column_config.NumberColumn("xᵢ", format="%.6g", required=False),
             "y": st.column_config.NumberColumn("f(xᵢ)", format="%.6g", required=False),
@@ -264,7 +264,7 @@ else:
 
     col_add, col_del, col_info_cnt = st.columns([0.28, 0.28, 0.44], vertical_alignment="center")
     with col_add:
-        if st.button("➕ Agregar punto", key="trap_add", use_container_width=True):
+        if st.button("➕ Agregar punto", key="trap_add", width="stretch"):
             xs_validos = df_actual["x"].dropna().tolist()
             if len(xs_validos) >= 2:
                 paso = float(xs_validos[-1]) - float(xs_validos[-2])
@@ -280,7 +280,7 @@ else:
             st.session_state.trapecio_ver += 1
             st.rerun()
     with col_del:
-        if st.button("➖ Quitar último punto", key="trap_del", disabled=(len(df_actual) <= 2), use_container_width=True):
+        if st.button("➖ Quitar último punto", key="trap_del", disabled=(len(df_actual) <= 2), width="stretch"):
             st.session_state.trapecio_df = df_actual.iloc[:-1].copy()
             st.session_state.trapecio_ver += 1
             st.rerun()
@@ -289,7 +289,7 @@ else:
         etiqueta_v = "Simple" if n_tab == 1 else f"Compuesta ({n_tab} subintervalos)"
         st.caption(f"Puntos: **{len(df_actual)}** · $n = {n_tab}$ ({etiqueta_v})")
 
-    calcular = st.button("🚀 Calcular Integral desde Tabla (Trapecio)", type="primary", use_container_width=True, key="trap_calc_tab")
+    calcular = st.button("🚀 Calcular Integral desde Tabla (Trapecio)", type="primary", width="stretch", key="trap_calc_tab")
 
     if calcular:
         try:
@@ -338,9 +338,9 @@ if calcular:
         with col_info:
             tab_bloques, tab_nodos = st.tabs(["Desglose por trapecio", "Nodos y pesos"])
             with tab_bloques:
-                st.dataframe(res["df_bloques"], use_container_width=True, hide_index=True)
+                st.dataframe(res["df_bloques"], width="stretch", hide_index=True)
             with tab_nodos:
-                st.dataframe(res["df_nodos"], use_container_width=True, hide_index=True)
+                st.dataframe(res["df_nodos"], width="stretch", hide_index=True)
 
             with st.expander("🧩 Polinomios interpolantes de Lagrange P₁(x)", expanded=(not res["es_compuesta"])):
                 if res["num_bloques"] <= MAX_BLOQUES_SIMBOLICOS:
@@ -358,6 +358,6 @@ if calcular:
                     )
 
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular la Regla del Trapecio: {error_msg}")

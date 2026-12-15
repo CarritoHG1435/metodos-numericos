@@ -135,7 +135,7 @@ with st.form("form_taylor"):
     with c_opt2:
         mostrar_ref = st.checkbox("Mostrar curva exacta / referencia", value=True)
 
-    calcular = st.form_submit_button("🚀 Calcular (Taylor)", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular (Taylor)", width="stretch")
 
     if calcular:
         try:
@@ -218,8 +218,8 @@ if calcular:
                 st.latex(rf"{_simbolo_derivada_latex(k)} = {sp.latex(d_expr)}")
 
         st.subheader("Tabla de iteraciones paso a paso")
-        st.dataframe(df_tabla, use_container_width=True, hide_index=True)
+        st.dataframe(df_tabla, width="stretch", hide_index=True)
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular el Método de Taylor: {error_msg}")

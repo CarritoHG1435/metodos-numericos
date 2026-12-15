@@ -44,7 +44,7 @@ with st.form("form_aprox_continua"):
     calcular = st.form_submit_button(
         "🚀 Calcular aproximación continua",
         type="primary",
-        use_container_width=True,
+        width="stretch",
     )
 
 if calcular:
@@ -92,10 +92,10 @@ if calcular:
             titulo=expr_aprox_a_html(res["pol_sympy"], lhs=f"P<sub>{grado}</sub>(x)"),
             grado=grado,
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         with st.expander("🧮 Ver matriz de momentos, vector RHS y coeficientes", expanded=True):
-            st.dataframe(res["df_sistema"], use_container_width=True)
+            st.dataframe(res["df_sistema"], width="stretch")
             df_coef = pd.DataFrame(
                 {
                     "Coeficiente": [f"a_{i}" for i in range(grado + 1)],
@@ -103,6 +103,6 @@ if calcular:
                     "Valor": res["coeficientes"],
                 }
             )
-            st.dataframe(df_coef, use_container_width=True, hide_index=True)
+            st.dataframe(df_coef, width="stretch", hide_index=True)
     except Exception as exc:
         st.error(f"Error al calcular la aproximación continua: {exc}")

@@ -177,7 +177,7 @@ st.caption("Edita las celdas, usa los botones para agregar o quitar puntos, o se
 tabla_editada = st.data_editor(
     st.session_state.frac_div_df,
     num_rows="dynamic",
-    use_container_width=True,
+    width="stretch",
     column_config={
         "x": st.column_config.NumberColumn("x", format="%.6g", required=False),
         "y": st.column_config.NumberColumn("y = f(x)", format="%.6g", required=False),
@@ -188,7 +188,7 @@ tabla_editada = st.data_editor(
 df_actual = tabla_editada.dropna(how="all").reset_index(drop=True)
 col_add, col_del, col_count = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
 with col_add:
-    if st.button("➕ Agregar punto", key="frac_div_add", use_container_width=True):
+    if st.button("➕ Agregar punto", key="frac_div_add", width="stretch"):
         nuevo_x = float(df_actual["x"].dropna().iloc[-1]) + 0.2 if not df_actual["x"].dropna().empty else 0.0
         st.session_state.frac_div_df = pd.concat(
             [df_actual, pd.DataFrame({"x": [nuevo_x], "y": [0.0]})],
@@ -197,7 +197,7 @@ with col_add:
         st.session_state.frac_div_ver += 1
         st.rerun()
 with col_del:
-    if st.button("➖ Quitar último punto", key="frac_div_del", disabled=(len(df_actual) <= 1), use_container_width=True):
+    if st.button("➖ Quitar último punto", key="frac_div_del", disabled=(len(df_actual) <= 1), width="stretch"):
         st.session_state.frac_div_df = df_actual.iloc[:-1].copy()
         st.session_state.frac_div_ver += 1
         st.rerun()
@@ -219,7 +219,7 @@ with col_opt:
         key="frac_div_parciales",
     )
 
-calcular = st.button("🚀 Calcular Polinomio", type="primary", use_container_width=True, key="frac_div_calc")
+calcular = st.button("🚀 Calcular Polinomio", type="primary", width="stretch", key="frac_div_calc")
 
 if calcular:
     try:
@@ -276,12 +276,12 @@ if calcular:
         col_tabla, col_grafica = st.columns([0.85, 1.15], vertical_alignment="top")
         with col_tabla:
             st.markdown("**Tabla de diferencias divididas**")
-            st.dataframe(df_tabla, use_container_width=True)
+            st.dataframe(df_tabla, width="stretch")
             with st.expander("🧩 Coeficientes aₖ de la diagonal"):
                 for k in range(len(xs)):
                     st.latex(f"a_{{{k}}} = {matr[k, k]:.6f}")
 
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular el polinomio por diferencias divididas: {error_msg}")

@@ -232,7 +232,7 @@ if modo == "Desde función f(x) e intervalo [a, b]":
         else:
             n = int(st.number_input("Subintervalos múltiplo de 3 (n = 3k)", value=6, min_value=3, step=3, key="simp38_n_comp"))
 
-    calcular = st.button("🚀 Calcular Integral (Simpson 3/8)", type="primary", use_container_width=True, key="simp38_calc_fn")
+    calcular = st.button("🚀 Calcular Integral (Simpson 3/8)", type="primary", width="stretch", key="simp38_calc_fn")
 
     if calcular:
         try:
@@ -254,7 +254,7 @@ else:
     tabla_editada = st.data_editor(
         st.session_state.simp38_df,
         num_rows="dynamic",
-        use_container_width=True,
+        width="stretch",
         column_config={
             "x": st.column_config.NumberColumn("xᵢ", format="%.6g", required=False),
             "y": st.column_config.NumberColumn("f(xᵢ)", format="%.6g", required=False),
@@ -265,7 +265,7 @@ else:
 
     col_add, col_del, col_info_cnt = st.columns([0.3, 0.3, 0.4], vertical_alignment="center")
     with col_add:
-        if st.button("➕ Agregar bloque (+3 puntos)", key="simp38_add", use_container_width=True):
+        if st.button("➕ Agregar bloque (+3 puntos)", key="simp38_add", width="stretch"):
             xs_validos = df_actual["x"].dropna().tolist()
             if len(xs_validos) >= 2:
                 paso = float(xs_validos[-1]) - float(xs_validos[-2])
@@ -285,7 +285,7 @@ else:
             st.session_state.simp38_ver += 1
             st.rerun()
     with col_del:
-        if st.button("➖ Quitar último bloque (-3 pts)", key="simp38_del", disabled=(len(df_actual) <= 4), use_container_width=True):
+        if st.button("➖ Quitar último bloque (-3 pts)", key="simp38_del", disabled=(len(df_actual) <= 4), width="stretch"):
             quitar = 3 if len(df_actual) >= 7 else 1
             st.session_state.simp38_df = df_actual.iloc[:-quitar].copy()
             st.session_state.simp38_ver += 1
@@ -299,7 +299,7 @@ else:
         )
         st.caption(f"Puntos: **{len(df_actual)}** · $n = {n_tab}$ · {estado}")
 
-    calcular = st.button("🚀 Calcular Integral desde Tabla (Simpson 3/8)", type="primary", use_container_width=True, key="simp38_calc_tab")
+    calcular = st.button("🚀 Calcular Integral desde Tabla (Simpson 3/8)", type="primary", width="stretch", key="simp38_calc_tab")
 
     if calcular:
         try:
@@ -349,9 +349,9 @@ if calcular:
         with col_info:
             tab_bloques, tab_nodos = st.tabs(["Desglose por bloque S₃ⱼ", "Nodos y pesos"])
             with tab_bloques:
-                st.dataframe(res["df_bloques"], use_container_width=True, hide_index=True)
+                st.dataframe(res["df_bloques"], width="stretch", hide_index=True)
             with tab_nodos:
-                st.dataframe(res["df_nodos"], use_container_width=True, hide_index=True)
+                st.dataframe(res["df_nodos"], width="stretch", hide_index=True)
 
             with st.expander("🧩 Polinomios interpolantes de Lagrange P₃(x)", expanded=(not res["es_compuesta"])):
                 if res["num_bloques"] <= MAX_BLOQUES_SIMBOLICOS:
@@ -369,6 +369,6 @@ if calcular:
                     )
 
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular la Regla de Simpson 3/8: {error_msg}")

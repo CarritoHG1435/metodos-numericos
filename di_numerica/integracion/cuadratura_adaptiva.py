@@ -379,7 +379,7 @@ with st.form("form_cuadratura_adaptiva"):
         value=True,
     )
 
-    calcular = st.form_submit_button("🚀 Calcular Integral y Construir Árbol", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular Integral y Construir Árbol", width="stretch")
 
     if calcular:
         try:
@@ -421,18 +421,18 @@ if calcular:
             )
 
         st.subheader("🌳 Árbol de Cuadratura Adaptativa")
-        st.plotly_chart(fig_arbol, use_container_width=True)
+        st.plotly_chart(fig_arbol, width="stretch")
 
         st.subheader("📈 Partición adaptativa sobre $f(x)$")
-        st.plotly_chart(fig_area, use_container_width=True)
+        st.plotly_chart(fig_area, width="stretch")
 
         tab_nodos, tab_hojas = st.tabs([
             f"Todos los nodos del árbol ({len(res['nodos'])})",
             f"Subintervalos hoja aceptados ({len(res['hojas'])})",
         ])
         with tab_nodos:
-            st.dataframe(_formatear_df_nodos(res["df_nodos"]), use_container_width=True, hide_index=True)
+            st.dataframe(_formatear_df_nodos(res["df_nodos"]), width="stretch", hide_index=True)
         with tab_hojas:
-            st.dataframe(_formatear_df_hojas(res["df_hojas"]), use_container_width=True, hide_index=True)
+            st.dataframe(_formatear_df_hojas(res["df_hojas"]), width="stretch", hide_index=True)
     else:
         st.error(f"Error al calcular la Cuadratura Adaptativa: {error_msg}")

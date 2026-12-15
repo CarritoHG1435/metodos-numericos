@@ -70,7 +70,7 @@ with st.form("form_deflacion"):
     with col5:
         max_iter = st.number_input("Máx. iteraciones (por raíz)", value=iter_default, min_value=1, step=10)
 
-    calcular = st.form_submit_button("🚀 Calcular Todas las Raíces", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular Todas las Raíces", width="stretch")
 
     if calcular:
         try:
@@ -167,12 +167,12 @@ if calcular:
     if valido:
         col_tabla, col_grafica = st.columns([0.85, 1.15], vertical_alignment="center")
         with col_grafica:
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             if fig_complejo is not None:
-                st.plotly_chart(fig_complejo, use_container_width=True)
+                st.plotly_chart(fig_complejo, width="stretch")
         with col_tabla:
             st.subheader("Resumen de raíces")
-            st.dataframe(df_display, use_container_width=True)
+            st.dataframe(df_display, width="stretch")
 
         st.subheader("Detalle por paso de deflación")
         for paso in pasos:
@@ -190,6 +190,6 @@ if calcular:
                     for col in df_m.columns:
                         if df_m[col].apply(lambda v: isinstance(v, (complex, np.complexfloating))).any():
                             df_m[col] = df_m[col].apply(_formatear_raiz)
-                    st.dataframe(df_m, use_container_width=True)
+                    st.dataframe(df_m, width="stretch")
     else:
         st.error(f"Error al calcular las raíces: {error_msg}")

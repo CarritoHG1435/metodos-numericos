@@ -108,7 +108,7 @@ with st.form("form_adams_moulton"):
     with o2:
         mostrar_ref = st.checkbox("Mostrar curva exacta / referencia", value=True)
 
-    calcular = st.form_submit_button("🚀 Calcular (Adams-Moulton)", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular (Adams-Moulton)", width="stretch")
 
     if calcular:
         try:
@@ -182,8 +182,8 @@ if calcular:
         st.latex(FORMULAS_AM_LATEX[res["pasos"]])
 
         st.subheader("Tabla Predictor–Corrector paso a paso")
-        st.dataframe(df_tabla, use_container_width=True, hide_index=True)
+        st.dataframe(df_tabla, width="stretch", hide_index=True)
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular Adams-Moulton: {error_msg}")

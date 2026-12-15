@@ -188,7 +188,7 @@ with st.form("form_romberg"):
     with col3:
         n = int(st.number_input("Niveles de Romberg (n)", value=5, min_value=2, max_value=12, step=1))
 
-    calcular = st.form_submit_button("🚀 Calcular Integral (Romberg)", use_container_width=True)
+    calcular = st.form_submit_button("🚀 Calcular Integral (Romberg)", width="stretch")
 
     if calcular:
         try:
@@ -228,8 +228,8 @@ if calcular:
         )
 
         st.subheader("Matriz de Romberg $R_{i, j}$")
-        st.dataframe(df_matriz, use_container_width=True, hide_index=True)
+        st.dataframe(df_matriz, width="stretch", hide_index=True)
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     else:
         st.error(f"Error al calcular el Método de Romberg: {error_msg}")
